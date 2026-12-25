@@ -1,0 +1,36 @@
+# MarmitaFácil
+
+Sistema para marmitarias organizarem o dia: lançar pedidos que chegam pelo WhatsApp, somar a produção da cozinha e acompanhar as entregas por bairro.
+
+## O que dá para fazer
+
+- Ver o resumo de hoje: pedidos, marmitas, faturamento e valores a receber
+- Lançar um pedido com cliente, itens, endereço e pagamento
+- Mudar o status: novo, em preparo, saiu para entrega, entregue ou cancelado
+- Conferir a folha de produção
+- Separar as entregas por bairro e abrir o WhatsApp do cliente
+- Cadastrar, editar e pausar itens do cardápio
+
+Na primeira abertura o sistema mostra dados de exemplo da Cozinha da Lapa. Use **Limpar exemplo** para começar com a sua operação.
+
+## Como rodar
+
+```bash
+npm install
+npm run dev
+```
+
+O servidor de desenvolvimento usa um banco local em `.pglite/`. Não é preciso configurar banco para testar.
+
+Para produção:
+
+```bash
+npm run build
+npm start
+```
+
+Quando `DATABASE_URL` está definido, o build aplica as migrations em `migrations/` e o app grava nesse Postgres.
+
+## Uso no celular
+
+A navegação principal fica na barra de baixo. O fluxo do dia é: cardápio, novo pedido, produção, entregas.
