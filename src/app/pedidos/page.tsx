@@ -39,7 +39,7 @@ async function OrdersList({ searchParams }: { searchParams: Promise<{ status?: s
           Novo pedido
         </Link>
       </div>
-      <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
+      <div className="mb-4 flex flex-wrap gap-2">
         {FILTERS.map((item) => {
           const href = item === "todos" ? "/pedidos" : `/pedidos?status=${item}`;
           const active = item === "todos" ? !filter : filter === item;

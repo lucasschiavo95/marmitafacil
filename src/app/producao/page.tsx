@@ -26,7 +26,7 @@ async function ProductionSheet() {
 
   return (
     <div>
-      <p className="text-sm capitalize text-stone-600">{formatLongDate(date)}</p>
+      <p className="text-sm text-stone-600">{formatLongDate(date)}</p>
       <h1 className="font-heading text-3xl text-orange-950">Folha de produção</h1>
       <p className="mt-1 mb-5 text-sm text-stone-600">
         Soma de tudo que precisa sair da cozinha hoje, sem os pedidos cancelados. {meals} marmita{meals === 1 ? "" : "s"} no total.

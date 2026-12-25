@@ -35,12 +35,13 @@ export function todayInBrazil(): string {
 export function formatLongDate(isoDate: string): string {
   const [year, month, day] = isoDate.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day, 12));
-  return date.toLocaleDateString("pt-BR", {
+  const formatted = date.toLocaleDateString("pt-BR", {
     weekday: "long",
     day: "numeric",
     month: "long",
     timeZone: "UTC",
   });
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
 }
 
 export function digitsOnly(value: string): string {

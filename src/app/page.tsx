@@ -25,7 +25,7 @@ async function TodayBoard() {
       {data.sampleBanner ? <SampleBanner /> : null}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm capitalize text-stone-600">{formatLongDate(data.date)}</p>
+          <p className="text-sm text-stone-600">{formatLongDate(data.date)}</p>
           <h1 className="font-heading text-3xl text-orange-950">O dia da cozinha</h1>
           <p className="mt-1 max-w-xl text-sm text-stone-600">
             Lance o pedido que chegou no WhatsApp, veja quantas marmitas produzir e acompanhe o que ainda falta entregar.
@@ -43,11 +43,11 @@ async function TodayBoard() {
         <Kpi label="Ainda a receber" value={formatBRL(data.unpaid)} />
       </section>
 
-      <section className="mt-8 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+      <section className="mt-8 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
         <div>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-heading text-xl text-orange-950">Pedidos em andamento</h2>
-            <Link href="/pedidos" className="text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
+            <Link href="/pedidos" className="shrink-0 text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
               Ver todos
             </Link>
           </div>
