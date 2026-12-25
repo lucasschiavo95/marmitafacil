@@ -36,7 +36,7 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
   }
 
   return (
-    <form action={action} className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+    <form action={action} autoComplete="off" className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
       <section className="space-y-4 rounded-2xl border border-orange-900/10 bg-white p-4 sm:p-5">
         <h2 className="font-heading text-xl text-orange-950">Cliente</h2>
         <div className="grid gap-3 sm:grid-cols-2">
