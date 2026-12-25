@@ -66,6 +66,12 @@ export async function hasSampleData(): Promise<boolean> {
   return Boolean(rows[0]?.present);
 }
 
+export async function hasActiveMenu(): Promise<boolean> {
+  await ready();
+  const rows = await sql<{ present: boolean }>("select exists(select 1 from menu_items where active = true) as present");
+  return Boolean(rows[0]?.present);
+}
+
 export async function listMenuItems(activeOnly = false): Promise<MenuItem[]> {
   await ready();
   if (activeOnly) {

@@ -2,7 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { createOrder, type ActionState } from "@/lib/actions";
-import { formatBRL } from "@/lib/format";
+import { formatBRL, formatShortDate } from "@/lib/format";
 import type { MenuItem } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,8 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
   const [state, action, pending] = useActionState(createOrder, initial);
   const [qty, setQty] = useState<Record<number, number>>({});
   const [nameError, setNameError] = useState<string | null>(null);
+  const [itemError, setItemError] = useState<string | null>(null);
+  const [deliveryDate, setDeliveryDate] = useState(today);
 
   const total = useMemo(
     () => items.reduce((sum, item) => sum + (qty[item.id] ?? 0) * item.price_cents, 0),
@@ -28,10 +30,19 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
     });
   }
 
+  function setQuantity(id: number, value: string) {
+    const parsed = Number(value);
+    const next = Number.isInteger(parsed) ? Math.max(0, Math.min(99, parsed)) : 0;
+    setQty((current) => ({ ...current, [id]: next }));
+  }
+
   if (items.length === 0) {
     return (
       <p className="rounded-2xl border border-orange-900/10 bg-white p-5 text-sm text-stone-700">
-        Cadastre pelo menos um item ativo no cardápio antes de lançar um pedido.
+        Cadastre pelo menos um item ativo no cardápio antes de lançar um pedido.{" "}
+        <a href="/cardapio" className="font-medium text-orange-900 underline-offset-4 hover:underline">
+          Abrir cardápio
+        </a>
       </p>
     );
   }
@@ -44,11 +55,18 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
       className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]"
       onSubmit={(event) => {
         const name = String(new FormData(event.currentTarget).get("customer_name") ?? "").trim();
+        const selected = Object.values(qty).some((quantity) => quantity > 0);
         if (name.length < 2) {
           event.preventDefault();
           setNameError("Informe o nome do cliente.");
         } else {
           setNameError(null);
+        }
+        if (!selected) {
+          event.preventDefault();
+          setItemError("Adicione pelo menos um item ao pedido.");
+        } else {
+          setItemError(null);
         }
       }}
     >
@@ -57,14 +75,22 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
         {nameError ? <p className="text-sm text-red-700">{nameError}</p> : null}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Nome" name="customer_name" placeholder="Nome do cliente" />
-          <Field label="WhatsApp" name="phone" placeholder="11987654321" />
-          <Field label="Bairro" name="neighborhood" placeholder="Lapa" />
+          <Field label="WhatsApp" name="phone" placeholder="DDD e número" />
+          <Field label="Bairro" name="neighborhood" placeholder="Bairro" />
           <Field label="Endereço" name="address" placeholder="Rua, número" />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="delivery_date">Data da entrega</Label>
-            <Input id="delivery_date" name="delivery_date" type="date" defaultValue={today} className="h-10" />
+            <Input
+              id="delivery_date"
+              name="delivery_date"
+              type="date"
+              value={deliveryDate}
+              onChange={(event) => setDeliveryDate(event.target.value)}
+              className="h-10"
+            />
+            <p className="text-xs text-stone-500">{formatShortDate(deliveryDate)}</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="payment_method">Pagamento</Label>
@@ -81,7 +107,7 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
           </div>
         </div>
         <label className="flex items-center gap-2 text-sm text-stone-700">
-          <input type="checkbox" name="paid" className="size-4 accent-orange-800" />
+          <input type="checkbox" name="paid" className="size-5 accent-orange-800" />
           Já está pago
         </label>
         <div className="space-y-1.5">
@@ -100,11 +126,20 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
                 <p className="text-sm text-stone-600">{formatBRL(item.price_cents)}</p>
               </div>
               <div className="flex items-center gap-2">
-                <Button type="button" variant="outline" size="icon" onClick={() => change(item.id, -1)} aria-label={`Tirar ${item.name}`}>
+                <Button type="button" variant="outline" size="icon" className="size-10" onClick={() => change(item.id, -1)} aria-label={`Tirar ${item.name}`}>
                   −
                 </Button>
-                <span className="w-6 text-center text-sm font-semibold">{qty[item.id] ?? 0}</span>
-                <Button type="button" variant="outline" size="icon" onClick={() => change(item.id, 1)} aria-label={`Adicionar ${item.name}`}>
+                <input
+                  type="number"
+                  min={0}
+                  max={99}
+                  inputMode="numeric"
+                  aria-label={`Quantidade de ${item.name}`}
+                  value={qty[item.id] ?? 0}
+                  onChange={(event) => setQuantity(item.id, event.target.value)}
+                  className="h-10 w-14 rounded-lg border border-orange-900/15 bg-white text-center text-sm font-semibold"
+                />
+                <Button type="button" variant="outline" size="icon" className="size-10" onClick={() => change(item.id, 1)} aria-label={`Adicionar ${item.name}`}>
                   +
                 </Button>
                 <input type="hidden" name={`qty_${item.id}`} value={qty[item.id] ?? 0} />
@@ -116,7 +151,7 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
           <span className="text-stone-600">Total</span>
           <strong className="text-lg text-orange-950">{formatBRL(total)}</strong>
         </div>
-        {state.error ? <p className="text-sm text-red-700">{state.error}</p> : null}
+        {itemError || state.error ? <p className="text-sm text-red-700">{itemError ?? state.error}</p> : null}
         <Button type="submit" className="h-10 w-full bg-orange-900 text-orange-50 hover:bg-orange-800" disabled={pending}>
           {pending ? "Salvando..." : "Salvar pedido"}
         </Button>

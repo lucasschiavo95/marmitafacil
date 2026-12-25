@@ -26,7 +26,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link href="/pedidos" className="text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
+      <Link href={`/pedidos?data=${order.delivery_date}`} className="inline-block py-2 text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
         Voltar aos pedidos
       </Link>
       <div className="mt-3 flex items-start justify-between gap-3">
@@ -44,7 +44,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
         <p><strong>Pagamento:</strong> {PAYMENT_LABEL[order.payment_method] ?? order.payment_method} · {order.paid ? "pago" : "a receber"}</p>
         {order.notes ? <p><strong>Observações:</strong> {order.notes}</p> : null}
         {whatsapp ? (
-          <a href={whatsapp} target="_blank" rel="noreferrer" className="inline-block font-medium text-orange-900 underline-offset-4 hover:underline">
+          <a href={whatsapp} target="_blank" rel="noreferrer" className="inline-block py-2 font-medium text-orange-900 underline-offset-4 hover:underline">
             Abrir conversa no WhatsApp
           </a>
         ) : null}

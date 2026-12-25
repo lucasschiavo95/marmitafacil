@@ -23,6 +23,12 @@ npm install
 npm run dev
 ```
 
+Para conferir as regras de preço, data e WhatsApp:
+
+```bash
+npm test
+```
+
 O servidor de desenvolvimento usa um banco local em `.pglite/`. Não é preciso configurar banco para testar.
 
 Para produção:

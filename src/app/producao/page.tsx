@@ -39,7 +39,7 @@ async function ProductionSheet({ searchParams }: { searchParams: Promise<{ data?
       <DateNav date={date} path="/producao" />
       {lines.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-orange-900/20 bg-white/70 p-5 text-sm text-stone-600">
-          Ainda não há produção para hoje. Os totais aparecem quando os pedidos forem lançados.
+          Ainda não há produção neste dia. Os totais aparecem quando os pedidos forem lançados.
         </p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">

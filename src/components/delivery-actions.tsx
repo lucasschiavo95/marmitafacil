@@ -22,14 +22,25 @@ export function DeliveryActions({ orderId, status }: { orderId: number; status: 
 
   return (
     <div className="mt-3 flex flex-wrap gap-2">
-      {status !== "saiu" ? (
-        <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => move("saiu")}>
+      {status === "novo" ? (
+        <Button type="button" disabled={pending} onClick={() => move("preparo")} className="h-10 bg-orange-900 text-orange-50 hover:bg-orange-800">
+          Começar preparo
+        </Button>
+      ) : null}
+      {status === "preparo" ? (
+        <Button type="button" disabled={pending} onClick={() => move("saiu")} className="h-10 bg-orange-900 text-orange-50 hover:bg-orange-800">
           Saiu para entrega
         </Button>
       ) : null}
-      <Button type="button" size="sm" disabled={pending} onClick={() => move("entregue")} className="bg-orange-900 text-orange-50 hover:bg-orange-800">
-        Marcar entregue
-      </Button>
+      {status === "saiu" ? (
+        <Button type="button" disabled={pending} onClick={() => move("entregue")} className="h-10 bg-orange-900 text-orange-50 hover:bg-orange-800">
+          Marcar entregue
+        </Button>
+      ) : (
+        <Button type="button" variant="outline" disabled={pending} onClick={() => move("entregue")} className="h-10">
+          Marcar entregue
+        </Button>
+      )}
       {error ? <p className="w-full text-sm text-red-700">{error}</p> : null}
     </div>
   );

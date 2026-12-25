@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatLongDate, shiftDay } from "@/lib/format";
+import { formatLongDate, formatShortDate, shiftDay } from "@/lib/format";
 
 export function DateNav({
   date,
@@ -41,6 +41,7 @@ export function DateNav({
           <button type="submit" className="rounded-full bg-orange-900 px-3 py-1.5 text-sm text-orange-50">
             Ver
           </button>
+          <span className="text-xs text-stone-500">{formatShortDate(date)}</span>
         </form>
         <Link href={href(shiftDay(date, 1))} className="rounded-full bg-white px-3 py-1.5 text-sm text-stone-700 ring-1 ring-orange-900/10">
           Próximo dia

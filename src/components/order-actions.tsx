@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { setOrderPaid, updateOrderStatus } from "@/lib/actions";
-import { ORDER_STATUSES, STATUS_LABEL, type OrderStatus } from "@/lib/format";
+import { NEXT_STATUS, ORDER_STATUSES, STATUS_LABEL, type OrderStatus } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 
 export function OrderActions({
@@ -18,6 +18,7 @@ export function OrderActions({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const next = NEXT_STATUS[status];
 
   function run(task: () => Promise<{ error?: string }>) {
     setError(null);
@@ -30,8 +31,18 @@ export function OrderActions({
 
   return (
     <div className="space-y-3">
+      {next ? (
+        <Button
+          type="button"
+          disabled={pending}
+          className="bg-orange-900 text-orange-50 hover:bg-orange-800"
+          onClick={() => run(() => updateOrderStatus(orderId, next))}
+        >
+          {pending ? "Salvando..." : `Avançar para ${STATUS_LABEL[next]}`}
+        </Button>
+      ) : null}
       <div className="flex flex-wrap gap-2">
-        {ORDER_STATUSES.filter((item) => item !== status).map((item) => (
+        {ORDER_STATUSES.filter((item) => item !== status && item !== next).map((item) => (
           <Button
             key={item}
             type="button"

@@ -67,7 +67,7 @@ async function DeliveryBoard({ searchParams }: { searchParams: Promise<{ data?: 
                         <StatusBadge status={order.status} />
                       </div>
                       {whatsapp ? (
-                        <a href={whatsapp} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-medium text-orange-900 hover:underline">
+                        <a href={whatsapp} target="_blank" rel="noreferrer" className="mt-2 inline-block py-2 text-sm font-medium text-orange-900 hover:underline">
                           Chamar no WhatsApp
                         </a>
                       ) : null}

@@ -9,11 +9,24 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   cancelado: "Cancelado",
 };
 
+export const PAYMENT_METHODS = ["pix", "dinheiro", "cartao"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
 export const PAYMENT_LABEL: Record<string, string> = {
   pix: "Pix",
   dinheiro: "Dinheiro",
   cartao: "Cartão",
 };
+
+export const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
+  novo: "preparo",
+  preparo: "saiu",
+  saiu: "entregue",
+};
+
+export function isPaymentMethod(value: string): value is PaymentMethod {
+  return (PAYMENT_METHODS as readonly string[]).includes(value);
+}
 
 export const MENU_CATEGORIES = ["Marmita", "Bebida", "Sobremesa", "Outro"] as const;
 
@@ -24,7 +37,15 @@ export function normalizeCategory(value: string): string {
 }
 
 export function isIsoDate(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+export function formatShortDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split("-");
+  return `${day}/${month}/${year}`;
 }
 
 export function parseDay(value: string | undefined, fallback: string): string {

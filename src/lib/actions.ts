@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { sql, withTransaction } from "@/lib/db";
-import { isIsoDate, isOrderStatus, normalizeCategory, parsePriceToCents, todayInBrazil } from "@/lib/format";
+import { isIsoDate, isOrderStatus, isPaymentMethod, normalizeCategory, parsePriceToCents, todayInBrazil } from "@/lib/format";
 import { assertSameOriginWrite } from "@/lib/guard";
 
 export type ActionState = { error?: string; ok?: boolean };
@@ -32,7 +32,7 @@ export async function createOrder(_prev: ActionState, form: FormData): Promise<A
   const deliveryDate = text(form, "delivery_date") || todayInBrazil();
 
   if (customerName.length < 2) return { error: "Informe o nome do cliente." };
-  if (!["pix", "dinheiro", "cartao"].includes(payment)) return { error: "Escolha a forma de pagamento." };
+  if (!isPaymentMethod(payment)) return { error: "Escolha a forma de pagamento." };
   if (!isIsoDate(deliveryDate)) return { error: "Informe uma data de entrega válida." };
 
   const menu = await sql<{ id: number; name: string; category: string; price_cents: number; active: boolean }>(
@@ -54,21 +54,21 @@ export async function createOrder(_prev: ActionState, form: FormData): Promise<A
   let orderId: number;
   try {
     orderId = await withTransaction(async (query) => {
-    const inserted = await query<{ id: number }>(
-      `insert into orders (customer_name, phone, neighborhood, address, notes, payment_method, paid, status, delivery_date)
-       values ($1, $2, $3, $4, $5, $6, $7, 'novo', $8::date)
-       returning id`,
-      [customerName, phone, neighborhood, address, notes, payment, paid, deliveryDate],
-    );
-    const id = inserted[0]?.id;
-    if (!id) throw new Error("Não foi possível salvar o pedido.");
-    for (const line of lines) {
-      await query(
-        `insert into order_items (order_id, menu_item_id, name, category, unit_price_cents, quantity)
-         values ($1, $2, $3, $4, $5, $6)`,
-        [id, line.id, line.name, line.category, line.price, line.quantity],
+      const inserted = await query<{ id: number }>(
+        `insert into orders (customer_name, phone, neighborhood, address, notes, payment_method, paid, status, delivery_date)
+         values ($1, $2, $3, $4, $5, $6, $7, 'novo', $8::date)
+         returning id`,
+        [customerName, phone, neighborhood, address, notes, payment, paid, deliveryDate],
       );
-    }
+      const id = inserted[0]?.id;
+      if (!id) throw new Error("Não foi possível salvar o pedido.");
+      for (const line of lines) {
+        await query(
+          `insert into order_items (order_id, menu_item_id, name, category, unit_price_cents, quantity)
+           values ($1, $2, $3, $4, $5, $6)`,
+          [id, line.id, line.name, line.category, line.price, line.quantity],
+        );
+      }
       return id;
     });
   } catch {
@@ -81,8 +81,13 @@ export async function createOrder(_prev: ActionState, form: FormData): Promise<A
 
 export async function updateOrderStatus(orderId: number, status: string): Promise<ActionState> {
   await assertSameOriginWrite();
+  if (!Number.isInteger(orderId) || orderId < 1) return { error: "Pedido inválido." };
   if (!isOrderStatus(status)) return { error: "Status inválido." };
-  await sql("update orders set status = $1 where id = $2", [status, orderId]);
+  const updated = await sql<{ id: number }>(
+    "update orders set status = $1 where id = $2 returning id",
+    [status, orderId],
+  );
+  if (!updated[0]) return { error: "Esse pedido não está mais na lista." };
   refreshAll();
   revalidatePath(`/pedidos/${orderId}`);
   return { ok: true };
@@ -100,7 +105,7 @@ export async function updateOrderDetails(_prev: ActionState, form: FormData): Pr
   const deliveryDate = text(form, "delivery_date");
   if (!Number.isInteger(orderId) || orderId < 1) return { error: "Pedido inválido." };
   if (customerName.length < 2) return { error: "Informe o nome do cliente." };
-  if (!["pix", "dinheiro", "cartao"].includes(payment)) return { error: "Escolha a forma de pagamento." };
+  if (!isPaymentMethod(payment)) return { error: "Escolha a forma de pagamento." };
   if (!isIsoDate(deliveryDate)) return { error: "Informe uma data de entrega válida." };
 
   const updated = await sql<{ id: number }>(
@@ -119,7 +124,9 @@ export async function updateOrderDetails(_prev: ActionState, form: FormData): Pr
 
 export async function setOrderPaid(orderId: number, paid: boolean): Promise<ActionState> {
   await assertSameOriginWrite();
-  await sql("update orders set paid = $1 where id = $2", [paid, orderId]);
+  if (!Number.isInteger(orderId) || orderId < 1) return { error: "Pedido inválido." };
+  const updated = await sql<{ id: number }>("update orders set paid = $1 where id = $2 returning id", [paid, orderId]);
+  if (!updated[0]) return { error: "Esse pedido não está mais na lista." };
   refreshAll();
   revalidatePath(`/pedidos/${orderId}`);
   return { ok: true };

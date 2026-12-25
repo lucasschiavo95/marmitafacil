@@ -5,7 +5,7 @@ import { PageFallback } from "@/components/page-fallback";
 import { SampleBanner } from "@/components/sample-banner";
 import { buttonVariants } from "@/components/ui/button";
 import { formatBRL, formatLongDate } from "@/lib/format";
-import { otherOrderDates, todaySnapshot } from "@/lib/queries";
+import { hasActiveMenu, otherOrderDates, todaySnapshot } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 export default function HomePage() {
@@ -18,12 +18,21 @@ export default function HomePage() {
 
 async function TodayBoard() {
   const data = await todaySnapshot();
-  const otherDates = await otherOrderDates(data.date);
+  const [otherDates, menuReady] = await Promise.all([otherOrderDates(data.date), hasActiveMenu()]);
   const pending = data.orders.filter((order) => order.status === "novo" || order.status === "preparo" || order.status === "saiu");
 
   return (
     <div>
       {data.sampleData ? <SampleBanner compact={!data.sampleBanner} /> : null}
+      {!menuReady ? (
+        <p className="mb-5 rounded-2xl border border-orange-900/10 bg-white px-4 py-3 text-sm text-stone-700">
+          O cardápio ainda está vazio.{" "}
+          <Link href="/cardapio" className="font-medium text-orange-900 underline-offset-4 hover:underline">
+            Cadastre as marmitas
+          </Link>{" "}
+          antes de lançar o primeiro pedido.
+        </p>
+      ) : null}
       {otherDates.length > 0 ? (
         <p className="mb-5 rounded-2xl border border-orange-900/10 bg-white px-4 py-3 text-sm text-stone-700">
           Há pedidos em outro dia.{" "}
@@ -50,7 +59,7 @@ async function TodayBoard() {
         </Link>
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="Pedidos de hoje" value={String(data.activeCount)} />
         <Kpi label="Marmitas a produzir" value={String(data.meals)} />
         <Kpi label="Faturamento do dia" value={formatBRL(data.revenue)} />
@@ -61,7 +70,7 @@ async function TodayBoard() {
         <div>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-heading text-xl text-orange-950">Ainda falta entregar</h2>
-            <Link href="/pedidos" className="shrink-0 text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
+            <Link href="/pedidos" className="shrink-0 py-2 text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
               Ver todos
             </Link>
           </div>
@@ -80,7 +89,7 @@ async function TodayBoard() {
         <div>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-heading text-xl text-orange-950">Produção</h2>
-            <Link href="/producao" className="text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
+            <Link href="/producao" className="py-2 text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
               Folha completa
             </Link>
           </div>

@@ -14,9 +14,13 @@ const initial: ActionState = {};
 
 export function MenuManager({ items, businessName }: { items: MenuItem[]; businessName: string }) {
   const [editing, setEditing] = useState<MenuItem | null>(null);
+  const [formVersion, setFormVersion] = useState(0);
   const [state, action, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
     const result = await saveMenuItem(prev, formData);
-    if (result.ok) setEditing(null);
+    if (result.ok) {
+      setEditing(null);
+      setFormVersion((current) => current + 1);
+    }
     return result;
   }, initial);
   const [nameState, nameAction, namePending] = useActionState(saveBusinessName, initial);
@@ -36,19 +40,18 @@ export function MenuManager({ items, businessName }: { items: MenuItem[]; busine
           </Button>
         </form>
 
-        <form action={action} noValidate className="space-y-3 rounded-2xl border border-orange-900/10 bg-white p-4">
+        <form key={`${editing?.id ?? "new"}-${formVersion}`} action={action} noValidate className="space-y-3 rounded-2xl border border-orange-900/10 bg-white p-4">
           <h2 className="font-heading text-xl text-orange-950">{editing ? "Editar item" : "Novo item"}</h2>
           <input type="hidden" name="id" value={editing?.id ?? ""} />
           <div className="space-y-1.5">
             <Label htmlFor="name">Nome</Label>
-            <Input id="name" name="name" key={editing?.id ?? "new"} defaultValue={editing?.name ?? ""} className="h-10" />
+            <Input id="name" name="name" defaultValue={editing?.name ?? ""} className="h-10" />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="category">Categoria</Label>
             <select
               id="category"
               name="category"
-              key={`cat-${editing?.id ?? "new"}`}
               defaultValue={editing?.category ?? "Marmita"}
               className="h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
             >
@@ -65,15 +68,14 @@ export function MenuManager({ items, businessName }: { items: MenuItem[]; busine
             <Input
               id="price"
               name="price"
-              key={`price-${editing?.id ?? "new"}`}
               defaultValue={editing ? (editing.price_cents / 100).toFixed(2).replace(".", ",") : ""}
-              placeholder="22,00"
+              placeholder="Exemplo: 22,00"
               className="h-10"
             />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="description">Descrição</Label>
-            <Textarea id="description" name="description" key={`desc-${editing?.id ?? "new"}`} defaultValue={editing?.description ?? ""} />
+            <Textarea id="description" name="description" defaultValue={editing?.description ?? ""} />
           </div>
           {state.error ? <p className="text-sm text-red-700">{state.error}</p> : null}
           {state.ok ? <p className="text-sm text-emerald-800">Cardápio atualizado.</p> : null}

@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 import { AppFrame } from "@/components/app-frame";
 import { PageFallback } from "@/components/page-fallback";
-import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const sans = Source_Sans_3({
@@ -25,10 +24,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${sans.variable} ${heading.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <Suspense fallback={<PageFallback label="Abrindo a MarmitaFácil..." />}>
+        <Suspense
+          fallback={
+            <div className="flex min-h-full items-center justify-center bg-[#f6f1ea] px-4">
+              <PageFallback label="Abrindo a MarmitaFácil..." />
+            </div>
+          }
+        >
           <AppFrame>{children}</AppFrame>
         </Suspense>
-        <Toaster theme="light" />
       </body>
     </html>
   );
