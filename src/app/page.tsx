@@ -5,7 +5,7 @@ import { PageFallback } from "@/components/page-fallback";
 import { SampleBanner } from "@/components/sample-banner";
 import { buttonVariants } from "@/components/ui/button";
 import { formatBRL, formatLongDate } from "@/lib/format";
-import { todaySnapshot } from "@/lib/queries";
+import { otherOrderDates, todaySnapshot } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 export default function HomePage() {
@@ -18,11 +18,25 @@ export default function HomePage() {
 
 async function TodayBoard() {
   const data = await todaySnapshot();
-  const pending = data.orders.filter((order) => order.status === "novo" || order.status === "preparo");
+  const otherDates = await otherOrderDates(data.date);
+  const pending = data.orders.filter((order) => order.status === "novo" || order.status === "preparo" || order.status === "saiu");
 
   return (
     <div>
       {data.sampleData ? <SampleBanner compact={!data.sampleBanner} /> : null}
+      {otherDates.length > 0 ? (
+        <p className="mb-5 rounded-2xl border border-orange-900/10 bg-white px-4 py-3 text-sm text-stone-700">
+          Há pedidos em outro dia.{" "}
+          {otherDates.map((day, index) => (
+            <span key={day}>
+              {index > 0 ? " · " : null}
+              <Link href={`/pedidos?data=${day}`} className="font-medium text-orange-900 underline-offset-4 hover:underline">
+                Ver {day.split("-").reverse().join("/")}
+              </Link>
+            </span>
+          ))}
+        </p>
+      ) : null}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm text-stone-600">{formatLongDate(data.date)}</p>
@@ -46,14 +60,14 @@ async function TodayBoard() {
       <section className="mt-8 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-heading text-xl text-orange-950">Pedidos em andamento</h2>
+            <h2 className="font-heading text-xl text-orange-950">Ainda falta entregar</h2>
             <Link href="/pedidos" className="shrink-0 text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
               Ver todos
             </Link>
           </div>
           {pending.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-orange-900/20 bg-white/70 p-5 text-sm text-stone-600">
-              Nenhum pedido em andamento. Quando chegar uma mensagem, lance aqui para não perder quantidade nem endereço.
+              Nenhum pedido esperando entrega. Quando chegar uma mensagem, lance aqui para não perder quantidade nem endereço.
             </p>
           ) : (
             <div className="grid gap-3">

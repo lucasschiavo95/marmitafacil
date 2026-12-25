@@ -1,22 +1,30 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { io } from "next/cache";
+import { DateNav } from "@/components/date-nav";
+import { DeliveryActions } from "@/components/delivery-actions";
 import { PageFallback } from "@/components/page-fallback";
 import { StatusBadge } from "@/components/status-badge";
-import { formatBRL, todayInBrazil, whatsappHref } from "@/lib/format";
+import { formatBRL, parseDay, todayInBrazil, whatsappHref } from "@/lib/format";
 import { listOrders } from "@/lib/queries";
 
-export default function DeliveriesPage() {
+export default function DeliveriesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ data?: string }>;
+}) {
   return (
     <Suspense fallback={<PageFallback label="Organizando as entregas..." />}>
-      <DeliveryBoard />
+      <DeliveryBoard searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function DeliveryBoard() {
+async function DeliveryBoard({ searchParams }: { searchParams: Promise<{ data?: string }> }) {
   await io();
-  const orders = (await listOrders(todayInBrazil())).filter(
+  const { data } = await searchParams;
+  const day = parseDay(data, todayInBrazil());
+  const orders = (await listOrders(day)).filter(
     (order) => order.status === "preparo" || order.status === "saiu" || order.status === "novo",
   );
   const groups = new Map<string, typeof orders>();
@@ -29,10 +37,11 @@ async function DeliveryBoard() {
 
   return (
     <div>
-      <h1 className="font-heading text-3xl text-orange-950">Entregas de hoje</h1>
-      <p className="mt-1 mb-5 text-sm text-stone-600">
+      <h1 className="font-heading text-3xl text-orange-950">Entregas</h1>
+      <p className="mt-1 mb-4 text-sm text-stone-600">
         Pedidos agrupados por bairro. Abra o WhatsApp do cliente e marque quando sair ou quando for entregue.
       </p>
+      <DateNav date={day} path="/entregas" />
       {orders.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-orange-900/20 bg-white/70 p-5 text-sm text-stone-600">
           Nenhuma entrega pendente. Os pedidos novos, em preparo ou a caminho aparecem aqui.
@@ -62,6 +71,7 @@ async function DeliveryBoard() {
                           Chamar no WhatsApp
                         </a>
                       ) : null}
+                      <DeliveryActions orderId={order.id} status={order.status} />
                     </article>
                   );
                 })}

@@ -6,14 +6,9 @@ const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
 const cache = globalThis as unknown as { dbPool?: pg.Pool; dbLocal?: Promise<PGlite> };
 
-export async function sql<T = Record<string, unknown>>(
-  text: string,
-  params: unknown[] = [],
-): Promise<T[]> {
-  if (databaseUrl !== "") {
-    cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
-    return (await cache.dbPool.query(text, params)).rows as T[];
-  }
+export type QueryFn = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
+
+async function localDb(): Promise<PGlite> {
   const building =
     process.env.npm_lifecycle_event === "build" || process.env.NEXT_PHASE === "phase-production-build";
   if (published && !building) {
@@ -23,7 +18,48 @@ export async function sql<T = Record<string, unknown>>(
     cache.dbLocal = undefined;
     throw error;
   });
-  return (await (await cache.dbLocal).query<T>(text, params)).rows;
+  return cache.dbLocal;
+}
+
+function pool(): pg.Pool {
+  cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+  return cache.dbPool;
+}
+
+export async function sql<T = Record<string, unknown>>(
+  text: string,
+  params: unknown[] = [],
+): Promise<T[]> {
+  if (databaseUrl !== "") {
+    return (await pool().query(text, params)).rows as T[];
+  }
+  return (await (await localDb()).query<T>(text, params)).rows;
+}
+
+export async function withTransaction<T>(fn: (query: QueryFn) => Promise<T>): Promise<T> {
+  if (databaseUrl !== "") {
+    const client = await pool().connect();
+    try {
+      await client.query("begin");
+      const query: QueryFn = async <T,>(text: string, params: unknown[] = []) =>
+        (await client.query(text, params)).rows as T[];
+      const result = await fn(query);
+      await client.query("commit");
+      return result;
+    } catch (error) {
+      await client.query("rollback").catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  const db = await localDb();
+  return db.transaction(async (tx) => {
+    const query: QueryFn = async <T,>(text: string, params: unknown[] = []) =>
+      (await tx.query<T>(text, params)).rows;
+    return fn(query);
+  });
 }
 
 async function startLocal(): Promise<PGlite> {

@@ -1,20 +1,26 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
+import { DateNav } from "@/components/date-nav";
 import { PageFallback } from "@/components/page-fallback";
-import { formatLongDate, todayInBrazil } from "@/lib/format";
+import { parseDay, todayInBrazil } from "@/lib/format";
 import { productionForDate } from "@/lib/queries";
 
-export default function ProductionPage() {
+export default function ProductionPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ data?: string }>;
+}) {
   return (
     <Suspense fallback={<PageFallback label="Montando a produção..." />}>
-      <ProductionSheet />
+      <ProductionSheet searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ProductionSheet() {
+async function ProductionSheet({ searchParams }: { searchParams: Promise<{ data?: string }> }) {
   await io();
-  const date = todayInBrazil();
+  const { data } = await searchParams;
+  const date = parseDay(data, todayInBrazil());
   const lines = await productionForDate(date);
   const groups = new Map<string, typeof lines>();
   for (const line of lines) {
@@ -22,15 +28,15 @@ async function ProductionSheet() {
     current.push(line);
     groups.set(line.category, current);
   }
-  const meals = lines.filter((line) => line.category === "Marmita").reduce((sum, line) => sum + line.quantity, 0);
+  const meals = lines.filter((line) => line.category.toLowerCase() === "marmita").reduce((sum, line) => sum + line.quantity, 0);
 
   return (
     <div>
-      <p className="text-sm text-stone-600">{formatLongDate(date)}</p>
       <h1 className="font-heading text-3xl text-orange-950">Folha de produção</h1>
-      <p className="mt-1 mb-5 text-sm text-stone-600">
-        Soma de tudo que precisa sair da cozinha hoje, sem os pedidos cancelados. {meals} marmita{meals === 1 ? "" : "s"} no total.
+      <p className="mt-1 mb-4 text-sm text-stone-600">
+        Soma de tudo que precisa sair da cozinha neste dia, sem os pedidos cancelados. {meals} marmita{meals === 1 ? "" : "s"} no total.
       </p>
+      <DateNav date={date} path="/producao" />
       {lines.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-orange-900/20 bg-white/70 p-5 text-sm text-stone-600">
           Ainda não há produção para hoje. Os totais aparecem quando os pedidos forem lançados.

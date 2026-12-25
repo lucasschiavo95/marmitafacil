@@ -37,7 +37,10 @@ export function OrderActions({
             type="button"
             variant={item === "cancelado" ? "destructive" : "outline"}
             disabled={pending}
-            onClick={() => run(() => updateOrderStatus(orderId, item))}
+            onClick={() => {
+              if (item === "cancelado" && !window.confirm("Cancelar este pedido? Ele sai da produção e das entregas.")) return;
+              run(() => updateOrderStatus(orderId, item));
+            }}
           >
             {STATUS_LABEL[item]}
           </Button>

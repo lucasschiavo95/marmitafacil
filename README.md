@@ -5,10 +5,13 @@ Sistema para marmitarias organizarem o dia: lançar pedidos que chegam pelo What
 ## O que dá para fazer
 
 - Ver o resumo de hoje: pedidos, marmitas, faturamento e valores a receber
-- Lançar um pedido com cliente, itens, endereço e pagamento
+- Lançar um pedido com cliente, itens, endereço, pagamento e data de entrega
+- Consultar pedidos, produção e entregas de outro dia
+- Buscar um pedido pelo nome, WhatsApp ou bairro
+- Corrigir os dados de um pedido já lançado
 - Mudar o status: novo, em preparo, saiu para entrega, entregue ou cancelado
 - Conferir a folha de produção
-- Separar as entregas por bairro e abrir o WhatsApp do cliente
+- Separar as entregas por bairro, abrir o WhatsApp e marcar a saída ou a entrega
 - Cadastrar, editar e pausar itens do cardápio
 
 Na primeira abertura o sistema mostra dados de exemplo da Cozinha da Lapa. Use **Limpar exemplo** para começar com a sua operação.

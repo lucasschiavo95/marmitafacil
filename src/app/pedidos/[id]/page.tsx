@@ -2,9 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { OrderActions } from "@/components/order-actions";
+import { OrderEdit } from "@/components/order-edit";
 import { PageFallback } from "@/components/page-fallback";
 import { StatusBadge } from "@/components/status-badge";
-import { formatBRL, PAYMENT_LABEL, whatsappHref } from "@/lib/format";
+import { formatBRL, formatLongDate, PAYMENT_LABEL, whatsappHref } from "@/lib/format";
 import { getOrder } from "@/lib/queries";
 
 export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -31,7 +32,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
       <div className="mt-3 flex items-start justify-between gap-3">
         <div>
           <h1 className="font-heading text-3xl text-orange-950">{order.customer_name}</h1>
-          <p className="text-sm text-stone-600">Pedido #{order.id}</p>
+          <p className="text-sm text-stone-600">Pedido #{order.id} · {formatLongDate(order.delivery_date)}</p>
         </div>
         <StatusBadge status={order.status} />
       </div>
@@ -69,6 +70,8 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
         <h2 className="mb-3 font-heading text-xl text-orange-950">Atualizar pedido</h2>
         <OrderActions orderId={order.id} status={order.status} paid={order.paid} />
       </section>
+
+      <OrderEdit order={order} />
     </div>
   );
 }

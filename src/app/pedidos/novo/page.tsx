@@ -20,7 +20,7 @@ async function NewOrder() {
     <div>
       <h1 className="font-heading text-3xl text-orange-950">Novo pedido</h1>
       <p className="mt-1 mb-5 text-sm text-stone-600">
-        Copie o que o cliente pediu no WhatsApp. O total e a produção do dia atualizam na hora.
+        Copie o que o cliente pediu no WhatsApp. O total atualiza na hora, e a produção segue a data da entrega.
       </p>
       <OrderForm items={items} today={todayInBrazil()} />
     </div>

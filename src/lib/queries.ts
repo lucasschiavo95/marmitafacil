@@ -104,18 +104,36 @@ const ORDER_SELECT = `
   from orders
 `;
 
-export async function listOrders(date: string, status?: string): Promise<Order[]> {
+export async function listOrders(date: string, status?: string, search?: string): Promise<Order[]> {
   await ready();
-  const rows = status
-    ? await sql<Omit<Order, "items" | "total_cents">>(
-        `${ORDER_SELECT} where delivery_date = $1::date and status = $2 order by id desc`,
-        [date, status],
-      )
-    : await sql<Omit<Order, "items" | "total_cents">>(
-        `${ORDER_SELECT} where delivery_date = $1::date order by id desc`,
-        [date],
-      );
+  const term = search?.trim() ?? "";
+  const filters = ["delivery_date = $1::date"];
+  const params: unknown[] = [date];
+  if (status) {
+    params.push(status);
+    filters.push(`status = $${params.length}`);
+  }
+  if (term) {
+    params.push(`%${term}%`);
+    filters.push(`(customer_name ilike $${params.length} or phone ilike $${params.length} or neighborhood ilike $${params.length})`);
+  }
+  const rows = await sql<Omit<Order, "items" | "total_cents">>(
+    `${ORDER_SELECT} where ${filters.join(" and ")} order by id desc`,
+    params,
+  );
   return attachItems(rows);
+}
+
+export async function otherOrderDates(today: string): Promise<string[]> {
+  await ready();
+  const rows = await sql<{ delivery_date: string }>(
+    `select distinct delivery_date::text as delivery_date
+     from orders
+     where delivery_date <> $1::date
+     order by 1`,
+    [today],
+  );
+  return rows.map((row) => row.delivery_date);
 }
 
 export async function getOrder(id: number): Promise<Order | null> {
@@ -156,7 +174,7 @@ export async function todaySnapshot() {
   const revenue = active.reduce((sum, order) => sum + order.total_cents, 0);
   const unpaid = active.filter((order) => !order.paid).reduce((sum, order) => sum + order.total_cents, 0);
   const meals = production
-    .filter((line) => line.category === "Marmita")
+    .filter((line) => line.category.toLowerCase() === "marmita")
     .reduce((sum, line) => sum + line.quantity, 0);
   return { date, orders, production, businessName, sampleBanner, sampleData, revenue, unpaid, meals, activeCount: active.length };
 }

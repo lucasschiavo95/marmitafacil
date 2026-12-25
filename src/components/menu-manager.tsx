@@ -3,7 +3,7 @@
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveBusinessName, saveMenuItem, setMenuItemActive, type ActionState } from "@/lib/actions";
-import { formatBRL } from "@/lib/format";
+import { formatBRL, MENU_CATEGORIES } from "@/lib/format";
 import type { MenuItem } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,16 +36,29 @@ export function MenuManager({ items, businessName }: { items: MenuItem[]; busine
           </Button>
         </form>
 
-        <form action={action} className="space-y-3 rounded-2xl border border-orange-900/10 bg-white p-4">
+        <form action={action} noValidate className="space-y-3 rounded-2xl border border-orange-900/10 bg-white p-4">
           <h2 className="font-heading text-xl text-orange-950">{editing ? "Editar item" : "Novo item"}</h2>
           <input type="hidden" name="id" value={editing?.id ?? ""} />
           <div className="space-y-1.5">
             <Label htmlFor="name">Nome</Label>
-            <Input id="name" name="name" key={editing?.id ?? "new"} defaultValue={editing?.name ?? ""} className="h-10" required />
+            <Input id="name" name="name" key={editing?.id ?? "new"} defaultValue={editing?.name ?? ""} className="h-10" />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="category">Categoria</Label>
-            <Input id="category" name="category" key={`cat-${editing?.id ?? "new"}`} defaultValue={editing?.category ?? "Marmita"} className="h-10" />
+            <select
+              id="category"
+              name="category"
+              key={`cat-${editing?.id ?? "new"}`}
+              defaultValue={editing?.category ?? "Marmita"}
+              className="h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
+            >
+              {MENU_CATEGORIES.map((category) => (
+                <option key={category} value={category}>{category}</option>
+              ))}
+              {editing && !MENU_CATEGORIES.includes(editing.category as (typeof MENU_CATEGORIES)[number]) ? (
+                <option value={editing.category}>{editing.category}</option>
+              ) : null}
+            </select>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="price">Preço</Label>
@@ -56,7 +69,6 @@ export function MenuManager({ items, businessName }: { items: MenuItem[]; busine
               defaultValue={editing ? (editing.price_cents / 100).toFixed(2).replace(".", ",") : ""}
               placeholder="22,00"
               className="h-10"
-              required
             />
           </div>
           <div className="space-y-1.5">
