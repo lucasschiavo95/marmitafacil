@@ -34,10 +34,10 @@ export async function createOrder(_prev: ActionState, form: FormData): Promise<A
   if (customerName.length < 2) return { error: "Informe o nome do cliente." };
   if (!["pix", "dinheiro", "cartao"].includes(payment)) return { error: "Escolha a forma de pagamento." };
 
-  const menu = await sql<{ id: number; name: string; price_cents: number; active: boolean }>(
-    "select id, name, price_cents, active from menu_items",
+  const menu = await sql<{ id: number; name: string; category: string; price_cents: number; active: boolean }>(
+    "select id, name, category, price_cents, active from menu_items",
   );
-  const lines: { id: number; name: string; price: number; quantity: number }[] = [];
+  const lines: { id: number; name: string; category: string; price: number; quantity: number }[] = [];
   for (const item of menu) {
     const quantity = Number(form.get(`qty_${item.id}`) ?? 0);
     if (!Number.isInteger(quantity) || quantity < 0 || quantity > 99) {
@@ -45,7 +45,7 @@ export async function createOrder(_prev: ActionState, form: FormData): Promise<A
     }
     if (quantity > 0) {
       if (!item.active) return { error: `${item.name} está fora do cardápio.` };
-      lines.push({ id: item.id, name: item.name, price: item.price_cents, quantity });
+      lines.push({ id: item.id, name: item.name, category: item.category, price: item.price_cents, quantity });
     }
   }
   if (lines.length === 0) return { error: "Adicione pelo menos um item ao pedido." };
@@ -61,9 +61,9 @@ export async function createOrder(_prev: ActionState, form: FormData): Promise<A
 
   for (const line of lines) {
     await sql(
-      `insert into order_items (order_id, menu_item_id, name, unit_price_cents, quantity)
-       values ($1, $2, $3, $4, $5)`,
-      [orderId, line.id, line.name, line.price, line.quantity],
+      `insert into order_items (order_id, menu_item_id, name, category, unit_price_cents, quantity)
+       values ($1, $2, $3, $4, $5, $6)`,
+      [orderId, line.id, line.name, line.category, line.price, line.quantity],
     );
   }
 
@@ -146,6 +146,11 @@ export async function clearSampleData(): Promise<void> {
   await assertSameOriginWrite();
   await sql("delete from order_items where order_id in (select id from orders where is_sample = true)");
   await sql("delete from orders where is_sample = true");
+  await sql(
+    `update order_items
+     set menu_item_id = null
+     where menu_item_id in (select id from menu_items where is_sample = true)`,
+  );
   await sql("delete from menu_items where is_sample = true");
   await sql(
     `insert into settings (key, value) values ('sample_banner', '0')

@@ -49,7 +49,7 @@ export function OrderActions({
         disabled={pending}
         onClick={() => run(() => setOrderPaid(orderId, !paid))}
       >
-        {paid ? "Marcar como a receber" : "Marcar como pago"}
+        {paid ? "Marcar como não pago" : "Marcar como pago"}
       </Button>
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
     </div>

@@ -57,6 +57,15 @@ export async function showSampleBanner(): Promise<boolean> {
   return rows[0]?.value === "1";
 }
 
+export async function hasSampleData(): Promise<boolean> {
+  await ready();
+  const rows = await sql<{ present: boolean }>(
+    `select exists(select 1 from orders where is_sample = true)
+        or exists(select 1 from menu_items where is_sample = true) as present`,
+  );
+  return Boolean(rows[0]?.present);
+}
+
 export async function listMenuItems(activeOnly = false): Promise<MenuItem[]> {
   await ready();
   if (activeOnly) {
@@ -123,13 +132,12 @@ export async function getOrder(id: number): Promise<Order | null> {
 export async function productionForDate(date: string): Promise<ProductionLine[]> {
   await ready();
   return sql<ProductionLine>(
-    `select oi.name, coalesce(m.category, 'Outros') as category, sum(oi.quantity)::int as quantity
+    `select oi.name, oi.category, sum(oi.quantity)::int as quantity
      from order_items oi
      join orders o on o.id = oi.order_id
-     left join menu_items m on m.id = oi.menu_item_id
      where o.delivery_date = $1::date and o.status <> 'cancelado'
-     group by oi.name, coalesce(m.category, 'Outros')
-     order by coalesce(m.category, 'Outros'), oi.name`,
+     group by oi.name, oi.category
+     order by oi.category, oi.name`,
     [date],
   );
 }
@@ -137,11 +145,12 @@ export async function productionForDate(date: string): Promise<ProductionLine[]>
 export async function todaySnapshot() {
   await ready();
   const date = todayInBrazil();
-  const [orders, production, businessName, sampleBanner] = await Promise.all([
+  const [orders, production, businessName, sampleBanner, sampleData] = await Promise.all([
     listOrders(date),
     productionForDate(date),
     getBusinessName(),
     showSampleBanner(),
+    hasSampleData(),
   ]);
   const active = orders.filter((order) => order.status !== "cancelado");
   const revenue = active.reduce((sum, order) => sum + order.total_cents, 0);
@@ -149,5 +158,5 @@ export async function todaySnapshot() {
   const meals = production
     .filter((line) => line.category === "Marmita")
     .reduce((sum, line) => sum + line.quantity, 0);
-  return { date, orders, production, businessName, sampleBanner, revenue, unpaid, meals, activeCount: active.length };
+  return { date, orders, production, businessName, sampleBanner, sampleData, revenue, unpaid, meals, activeCount: active.length };
 }

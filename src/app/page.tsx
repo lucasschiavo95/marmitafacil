@@ -22,7 +22,7 @@ async function TodayBoard() {
 
   return (
     <div>
-      {data.sampleBanner ? <SampleBanner /> : null}
+      {data.sampleData ? <SampleBanner compact={!data.sampleBanner} /> : null}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm text-stone-600">{formatLongDate(data.date)}</p>

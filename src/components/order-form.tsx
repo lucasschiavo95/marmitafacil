@@ -14,6 +14,7 @@ const initial: ActionState = {};
 export function OrderForm({ items, today }: { items: MenuItem[]; today: string }) {
   const [state, action, pending] = useActionState(createOrder, initial);
   const [qty, setQty] = useState<Record<number, number>>({});
+  const [nameError, setNameError] = useState<string | null>(null);
 
   const total = useMemo(
     () => items.reduce((sum, item) => sum + (qty[item.id] ?? 0) * item.price_cents, 0),
@@ -36,11 +37,26 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
   }
 
   return (
-    <form action={action} autoComplete="off" className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+    <form
+      action={action}
+      autoComplete="off"
+      noValidate
+      className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]"
+      onSubmit={(event) => {
+        const name = String(new FormData(event.currentTarget).get("customer_name") ?? "").trim();
+        if (name.length < 2) {
+          event.preventDefault();
+          setNameError("Informe o nome do cliente.");
+        } else {
+          setNameError(null);
+        }
+      }}
+    >
       <section className="space-y-4 rounded-2xl border border-orange-900/10 bg-white p-4 sm:p-5">
         <h2 className="font-heading text-xl text-orange-950">Cliente</h2>
+        {nameError ? <p className="text-sm text-red-700">{nameError}</p> : null}
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Nome" name="customer_name" required placeholder="Marina Alves" />
+          <Field label="Nome" name="customer_name" placeholder="Nome do cliente" />
           <Field label="WhatsApp" name="phone" placeholder="11987654321" />
           <Field label="Bairro" name="neighborhood" placeholder="Lapa" />
           <Field label="Endereço" name="address" placeholder="Rua, número" />
