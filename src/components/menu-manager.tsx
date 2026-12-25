@@ -32,7 +32,7 @@ export function MenuManager({ items, businessName }: { items: MenuItem[]; busine
       <div className="space-y-4">
         <form action={nameAction} className="space-y-3 rounded-2xl border border-orange-900/10 bg-white p-4">
           <h2 className="font-heading text-xl text-orange-950">Nome da marmitaria</h2>
-          <Input name="business_name" defaultValue={businessName} className="h-10" />
+          <Input key={businessName} name="business_name" defaultValue={businessName} className="h-10" />
           {nameState.error ? <p className="text-sm text-red-700">{nameState.error}</p> : null}
           {nameState.ok ? <p className="text-sm text-emerald-800">Nome salvo.</p> : null}
           <Button type="submit" disabled={namePending}>

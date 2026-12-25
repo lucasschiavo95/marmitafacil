@@ -40,7 +40,7 @@ async function TodayBoard() {
             <span key={day}>
               {index > 0 ? " · " : null}
               <Link href={`/pedidos?data=${day}`} className="font-medium text-orange-900 underline-offset-4 hover:underline">
-                Ver {day.split("-").reverse().join("/")}
+                Ver pedidos de {day.split("-").reverse().join("/")}
               </Link>
             </span>
           ))}

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { StatusBadge } from "@/components/status-badge";
-import { formatBRL, PAYMENT_LABEL, type OrderStatus } from "@/lib/format";
+import { formatBRL, formatShortDate, PAYMENT_LABEL, type OrderStatus } from "@/lib/format";
 import type { Order } from "@/lib/queries";
 
-export function OrderCard({ order }: { order: Order }) {
+export function OrderCard({ order, showDate = false }: { order: Order; showDate?: boolean }) {
   const items = order.items.map((item) => `${item.quantity}× ${item.name}`).join(" · ");
   return (
     <Link
@@ -14,6 +14,7 @@ export function OrderCard({ order }: { order: Order }) {
         <div>
           <p className="font-medium text-stone-900">{order.customer_name}</p>
           <p className="text-sm text-stone-600">
+            {showDate ? `${formatShortDate(order.delivery_date)} · ` : null}
             {order.neighborhood || "Sem bairro"} · {PAYMENT_LABEL[order.payment_method] ?? order.payment_method}
             {order.paid ? " · pago" : " · a receber"}
           </p>

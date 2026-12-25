@@ -5,7 +5,7 @@ import { OrderCard } from "@/components/order-card";
 import { PageFallback } from "@/components/page-fallback";
 import { buttonVariants } from "@/components/ui/button";
 import { isOrderStatus, parseDay, STATUS_LABEL, todayInBrazil } from "@/lib/format";
-import { listOrders } from "@/lib/queries";
+import { listOrders, searchOrdersOnOtherDays } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { io } from "next/cache";
 
@@ -34,6 +34,7 @@ async function OrdersList({
   const day = parseDay(data, todayInBrazil());
   const search = q?.trim() ?? "";
   const orders = await listOrders(day, filter, search);
+  const otherDayOrders = search ? await searchOrdersOnOtherDays(day, search, filter) : [];
 
   return (
     <div>
@@ -82,7 +83,9 @@ async function OrdersList({
       </div>
       {orders.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-orange-900/20 bg-white/70 p-5 text-sm text-stone-600">
-          Nenhum pedido neste dia ou neste filtro. Lance o pedido para a cozinha e a entrega acompanharem.
+          {search
+            ? "Nenhum pedido com essa busca neste dia."
+            : "Nenhum pedido neste dia ou neste filtro. Lance o pedido para a cozinha e a entrega acompanharem."}
         </p>
       ) : (
         <div className="grid gap-3">
@@ -91,6 +94,16 @@ async function OrdersList({
           ))}
         </div>
       )}
+      {otherDayOrders.length > 0 ? (
+        <section className="mt-6">
+          <h2 className="mb-3 font-heading text-xl text-orange-950">Encontrado em outro dia</h2>
+          <div className="grid gap-3">
+            {otherDayOrders.map((order) => (
+              <OrderCard key={order.id} order={order} showDate />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

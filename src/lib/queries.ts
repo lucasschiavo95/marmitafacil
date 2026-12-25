@@ -130,6 +130,25 @@ export async function listOrders(date: string, status?: string, search?: string)
   return attachItems(rows);
 }
 
+export async function searchOrdersOnOtherDays(date: string, search: string, status?: string): Promise<Order[]> {
+  await ready();
+  const term = search.trim();
+  if (!term) return [];
+  const filters = ["delivery_date <> $1::date"];
+  const params: unknown[] = [date];
+  if (status) {
+    params.push(status);
+    filters.push(`status = $${params.length}`);
+  }
+  params.push(`%${term}%`);
+  filters.push(`(customer_name ilike $${params.length} or phone ilike $${params.length} or neighborhood ilike $${params.length})`);
+  const rows = await sql<Omit<Order, "items" | "total_cents">>(
+    `${ORDER_SELECT} where ${filters.join(" and ")} order by delivery_date, id desc`,
+    params,
+  );
+  return attachItems(rows);
+}
+
 export async function otherOrderDates(today: string): Promise<string[]> {
   await ready();
   const rows = await sql<{ delivery_date: string }>(
