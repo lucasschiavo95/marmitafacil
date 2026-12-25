@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import { createOrder, type ActionState } from "@/lib/actions";
+import { createOrder, type ActionState } from "@/lib/order-actions";
+import { QuantityStepper } from "@/components/quantity-stepper";
 import { formatBRL, formatShortDate } from "@/lib/format";
 import type { MenuItem } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
@@ -22,19 +23,6 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
     () => items.reduce((sum, item) => sum + (qty[item.id] ?? 0) * item.price_cents, 0),
     [items, qty],
   );
-
-  function change(id: number, delta: number) {
-    setQty((current) => {
-      const next = Math.max(0, Math.min(99, (current[id] ?? 0) + delta));
-      return { ...current, [id]: next };
-    });
-  }
-
-  function setQuantity(id: number, value: string) {
-    const parsed = Number(value);
-    const next = Number.isInteger(parsed) ? Math.max(0, Math.min(99, parsed)) : 0;
-    setQty((current) => ({ ...current, [id]: next }));
-  }
 
   if (items.length === 0) {
     return (
@@ -70,7 +58,7 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
         }
       }}
     >
-      <section className="space-y-4 rounded-2xl border border-orange-900/10 bg-white p-4 sm:p-5">
+      <section className="order-2 space-y-4 rounded-2xl border border-orange-900/10 bg-white p-4 sm:p-5 lg:order-1">
         <h2 className="font-heading text-xl text-orange-950">Cliente</h2>
         {nameError ? <p className="text-sm text-red-700">{nameError}</p> : null}
         <div className="grid gap-3 sm:grid-cols-2">
@@ -82,15 +70,18 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="delivery_date">Data da entrega</Label>
-            <Input
-              id="delivery_date"
-              name="delivery_date"
-              type="date"
-              value={deliveryDate}
-              onChange={(event) => setDeliveryDate(event.target.value)}
-              className="h-10"
-            />
-            <p className="text-xs text-stone-500">{formatShortDate(deliveryDate)}</p>
+            <label className="relative flex h-10 cursor-pointer items-center rounded-lg border border-input px-2.5 text-sm">
+              <span>{deliveryDate ? formatShortDate(deliveryDate) : "Escolher data"}</span>
+              <input
+                id="delivery_date"
+                name="delivery_date"
+                type="date"
+                value={deliveryDate}
+                onChange={(event) => setDeliveryDate(event.target.value)}
+                aria-label="Data da entrega"
+                className="absolute inset-0 cursor-pointer opacity-0"
+              />
+            </label>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="payment_method">Pagamento</Label>
@@ -106,7 +97,7 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
             </select>
           </div>
         </div>
-        <label className="flex items-center gap-2 text-sm text-stone-700">
+        <label className="flex min-h-10 items-center gap-2 text-sm text-stone-700">
           <input type="checkbox" name="paid" className="size-6 accent-orange-800" />
           Já está pago
         </label>
@@ -116,8 +107,9 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
         </div>
       </section>
 
-      <section className="space-y-4 rounded-2xl border border-orange-900/10 bg-white p-4 sm:p-5">
+      <section className="order-1 space-y-4 rounded-2xl border border-orange-900/10 bg-white p-4 sm:p-5 lg:order-2">
         <h2 className="font-heading text-xl text-orange-950">Itens</h2>
+        <p className="text-sm text-stone-600">Marque as quantidades. Depois confira o cliente e salve o pedido.</p>
         <ul className="space-y-3">
           {items.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-3 border-b border-stone-100 pb-3">
@@ -125,25 +117,12 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
                 <p className="font-medium text-stone-900">{item.name}</p>
                 <p className="text-sm text-stone-600">{formatBRL(item.price_cents)}</p>
               </div>
-              <div className="flex items-center gap-2">
-                <Button type="button" variant="outline" size="icon" className="size-10" onClick={() => change(item.id, -1)} aria-label={`Tirar ${item.name}`}>
-                  −
-                </Button>
-                <input
-                  type="number"
-                  min={0}
-                  max={99}
-                  inputMode="numeric"
-                  aria-label={`Quantidade de ${item.name}`}
-                  value={qty[item.id] ?? 0}
-                  onChange={(event) => setQuantity(item.id, event.target.value)}
-                  className="h-10 w-14 rounded-lg border border-orange-900/15 bg-white text-center text-sm font-semibold"
-                />
-                <Button type="button" variant="outline" size="icon" className="size-10" onClick={() => change(item.id, 1)} aria-label={`Adicionar ${item.name}`}>
-                  +
-                </Button>
-                <input type="hidden" name={`qty_${item.id}`} value={qty[item.id] ?? 0} />
-              </div>
+              <QuantityStepper
+                label={item.name}
+                quantity={qty[item.id] ?? 0}
+                inputName={`qty_${item.id}`}
+                onChange={(quantity) => setQty((current) => ({ ...current, [item.id]: quantity }))}
+              />
             </li>
           ))}
         </ul>
@@ -151,11 +130,13 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
           <span className="text-stone-600">Total</span>
           <strong className="text-lg text-orange-950">{formatBRL(total)}</strong>
         </div>
+      </section>
+      <div className="order-3 space-y-3 lg:col-start-2">
         {itemError || state.error ? <p className="text-sm text-red-700">{itemError ?? state.error}</p> : null}
         <Button type="submit" className="h-10 w-full bg-orange-900 text-orange-50 hover:bg-orange-800" disabled={pending}>
           {pending ? "Salvando..." : "Salvar pedido"}
         </Button>
-      </section>
+      </div>
     </form>
   );
 }

@@ -36,7 +36,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
           <h1 className="font-heading text-3xl text-orange-950">{order.customer_name}</h1>
           <p className="text-sm text-stone-600">Pedido #{order.id} · {formatLongDate(order.delivery_date)}</p>
         </div>
-        <StatusBadge status={order.status} />
+        <StatusBadge status={order.status} large />
       </div>
 
       <section className="mt-5 space-y-2 rounded-2xl border border-orange-900/10 bg-white p-4 text-sm text-stone-700">

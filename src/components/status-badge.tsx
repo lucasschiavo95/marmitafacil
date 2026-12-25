@@ -10,9 +10,9 @@ const TONE: Record<OrderStatus, string> = {
   cancelado: "bg-stone-200 text-stone-700",
 };
 
-export function StatusBadge({ status }: { status: OrderStatus }) {
+export function StatusBadge({ status, large = false }: { status: OrderStatus; large?: boolean }) {
   return (
-    <Badge variant="secondary" className={cn("border-0", TONE[status])}>
+    <Badge variant="secondary" className={cn("border-0", large ? "h-8 px-3 text-sm" : "", TONE[status])}>
       {STATUS_LABEL[status]}
     </Badge>
   );

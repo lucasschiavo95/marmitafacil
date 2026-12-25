@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import { updateOrderDetails, type ActionState } from "@/lib/actions";
+import { updateOrderDetails, type ActionState } from "@/lib/order-actions";
+import { QuantityStepper } from "@/components/quantity-stepper";
 import { formatBRL, formatShortDate } from "@/lib/format";
 import type { MenuItem, Order } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ export function OrderEdit({ order, menu }: { order: Order; menu: MenuItem[] }) {
     Object.fromEntries(order.items.map((item) => [item.id, item.quantity])),
   );
   const [menuQty, setMenuQty] = useState<Record<number, number>>({});
+  const [deliveryDate, setDeliveryDate] = useState(order.delivery_date);
   const linked = new Set(order.items.map((item) => item.menu_item_id).filter((id): id is number => id !== null));
   const extras = menu.filter((item) => item.active && !linked.has(item.id));
 
@@ -38,8 +40,18 @@ export function OrderEdit({ order, menu }: { order: Order; menu: MenuItem[] }) {
           <Field label="Endereço" name="address" defaultValue={order.address} />
           <div className="space-y-1.5">
             <Label htmlFor="delivery_date">Data da entrega</Label>
-            <Input id="delivery_date" name="delivery_date" type="date" defaultValue={order.delivery_date} className="h-10" />
-            <p className="text-xs text-stone-500">{formatShortDate(order.delivery_date)}</p>
+            <label className="relative flex h-10 cursor-pointer items-center rounded-lg border border-input px-2.5 text-sm">
+              <span>{formatShortDate(deliveryDate)}</span>
+              <input
+                id="delivery_date"
+                name="delivery_date"
+                type="date"
+                value={deliveryDate}
+                onChange={(event) => setDeliveryDate(event.target.value)}
+                aria-label="Data da entrega"
+                className="absolute inset-0 cursor-pointer opacity-0"
+              />
+            </label>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="payment_method">Pagamento</Label>
@@ -109,36 +121,13 @@ function QuantityRow({
   inputName: string;
   onChange: (quantity: number) => void;
 }) {
-  function setQuantity(value: string) {
-    const parsed = Number(value);
-    onChange(Number.isInteger(parsed) ? Math.max(0, Math.min(99, parsed)) : 0);
-  }
-
   return (
     <div className="flex items-center justify-between gap-3 border-b border-stone-100 pb-3">
       <div>
         <p className="font-medium text-stone-900">{label}</p>
         <p className="text-sm text-stone-600">{formatBRL(price)}</p>
       </div>
-      <div className="flex items-center gap-2">
-        <Button type="button" variant="outline" size="icon" className="size-10" onClick={() => onChange(Math.max(0, quantity - 1))} aria-label={`Tirar ${label}`}>
-          −
-        </Button>
-        <input
-          type="number"
-          min={0}
-          max={99}
-          inputMode="numeric"
-          aria-label={`Quantidade de ${label}`}
-          value={quantity}
-          onChange={(event) => setQuantity(event.target.value)}
-          className="h-10 w-14 rounded-lg border border-orange-900/15 bg-white text-center text-sm font-semibold"
-        />
-        <Button type="button" variant="outline" size="icon" className="size-10" onClick={() => onChange(Math.min(99, quantity + 1))} aria-label={`Adicionar ${label}`}>
-          +
-        </Button>
-        <input type="hidden" name={inputName} value={quantity} />
-      </div>
+      <QuantityStepper label={label} quantity={quantity} inputName={inputName} onChange={onChange} />
     </div>
   );
 }

@@ -54,14 +54,20 @@ async function TodayBoard() {
             Lance o pedido que chegou no WhatsApp, veja quantas marmitas produzir e acompanhe o que ainda falta entregar.
           </p>
         </div>
-        <Link href="/pedidos/novo" className={cn(buttonVariants(), "h-10 bg-orange-900 px-4 text-orange-50 hover:bg-orange-800")}>
-          Novo pedido
-        </Link>
+        {menuReady ? (
+          <Link href="/pedidos/novo" className={cn(buttonVariants(), "h-10 bg-orange-900 px-4 text-orange-50 hover:bg-orange-800")}>
+            Novo pedido
+          </Link>
+        ) : (
+          <Link href="/cardapio" className={cn(buttonVariants(), "h-10 bg-orange-900 px-4 text-orange-50 hover:bg-orange-800")}>
+            Cadastrar cardápio
+          </Link>
+        )}
       </div>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="Pedidos de hoje" value={String(data.activeCount)} />
-        <Kpi label="Marmitas a produzir" value={String(data.meals)} />
+        <Kpi label="Marmitas a produzir" value={String(data.meals)} hint="Sem bebidas e sobremesas" />
         <Kpi label="Faturamento do dia" value={formatBRL(data.revenue)} />
         <Kpi label="Ainda a receber" value={formatBRL(data.unpaid)} />
       </section>
@@ -70,7 +76,7 @@ async function TodayBoard() {
         <div>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-heading text-xl text-orange-950">Ainda falta entregar</h2>
-            <Link href="/pedidos" className="shrink-0 py-2 text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
+            <Link href="/pedidos" className="inline-flex min-h-10 shrink-0 items-center text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
               Ver todos
             </Link>
           </div>
@@ -89,7 +95,7 @@ async function TodayBoard() {
         <div>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-heading text-xl text-orange-950">Produção</h2>
-            <Link href="/producao" className="py-2 text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
+            <Link href="/producao" className="inline-flex min-h-10 items-center text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
               Folha completa
             </Link>
           </div>
@@ -113,11 +119,12 @@ async function TodayBoard() {
   );
 }
 
-function Kpi({ label, value }: { label: string; value: string }) {
+function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-2xl border border-orange-900/10 bg-white p-4">
       <p className="text-sm text-stone-600">{label}</p>
       <p className="mt-1 font-heading text-2xl text-orange-950">{value}</p>
+      {hint ? <p className="mt-1 text-xs text-stone-500">{hint}</p> : null}
     </div>
   );
 }

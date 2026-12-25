@@ -1,4 +1,4 @@
-import { clearSampleData, dismissSampleBanner } from "@/lib/actions";
+import { clearSampleData, dismissSampleBanner } from "@/lib/kitchen-actions";
 import { Button } from "@/components/ui/button";
 
 export function SampleBanner({ compact = false }: { compact?: boolean }) {
@@ -16,13 +16,13 @@ export function SampleBanner({ compact = false }: { compact?: boolean }) {
       <div className="flex flex-wrap gap-2">
         {compact ? null : (
           <form action={dismissSampleBanner}>
-            <Button type="submit" variant="outline" size="sm">
+            <Button type="submit" variant="outline" className="h-10">
               Entendi
             </Button>
           </form>
         )}
         <form action={clearSampleData}>
-          <Button type="submit" variant="secondary" size="sm">
+          <Button type="submit" variant="secondary" className="h-10">
             Limpar exemplo
           </Button>
         </form>

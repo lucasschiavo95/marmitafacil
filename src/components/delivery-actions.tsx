@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { updateOrderStatus } from "@/lib/actions";
+import { updateOrderStatus } from "@/lib/order-actions";
 import type { OrderStatus } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 

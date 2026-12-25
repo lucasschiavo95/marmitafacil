@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { deleteMenuItem, saveBusinessName, saveMenuItem, setMenuItemActive, type ActionState } from "@/lib/actions";
+import { deleteMenuItem, saveBusinessName, saveMenuItem, setMenuItemActive, type ActionState } from "@/lib/menu-actions";
 import { formatBRL, MENU_CATEGORIES } from "@/lib/format";
 import type { MenuItem } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
@@ -133,7 +133,7 @@ export function MenuManager({ items, businessName }: { items: MenuItem[]; busine
                   </p>
                   {item.description ? <p className="mt-1 text-sm text-stone-700">{item.description}</p> : null}
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap justify-end gap-2">
                   <Button type="button" variant="outline" className="h-10" onClick={() => startEdit(item)}>
                     Editar
                   </Button>

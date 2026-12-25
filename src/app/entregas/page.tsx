@@ -60,17 +60,17 @@ async function DeliveryBoard({ searchParams }: { searchParams: Promise<{ data?: 
                     <article key={order.id} className="rounded-2xl border border-orange-900/10 bg-white p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <Link href={`/pedidos/${order.id}`} className="font-medium text-stone-900 hover:underline">
+                          <Link href={`/pedidos/${order.id}`} className="inline-flex min-h-10 items-center font-medium text-stone-900 hover:underline">
                             {order.customer_name}
                           </Link>
                           <p className="text-sm text-stone-600">{order.address || "Endereço não informado"}</p>
                           <p className="text-sm text-stone-600">{formatBRL(order.total_cents)} · {order.paid ? "pago" : "cobrar na entrega"}</p>
-                          {order.notes ? <p className="mt-1 text-sm font-medium text-orange-950">{order.notes}</p> : null}
+                          {order.notes ? <p className="mt-1 text-sm font-medium text-orange-950">Observação: {order.notes}</p> : null}
                         </div>
                         <StatusBadge status={order.status} />
                       </div>
                       {whatsapp ? (
-                        <a href={whatsapp} target="_blank" rel="noreferrer" className="mt-2 inline-block py-2 text-sm font-medium text-orange-900 hover:underline">
+                        <a href={whatsapp} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-orange-900 hover:underline">
                           Chamar no WhatsApp
                         </a>
                       ) : null}
