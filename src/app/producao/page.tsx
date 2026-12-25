@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { DateNav } from "@/components/date-nav";
+import { DateNotice } from "@/components/date-notice";
 import { PageFallback } from "@/components/page-fallback";
-import { parseDay, todayInBrazil } from "@/lib/format";
+import { ProductionActions } from "@/components/production-actions";
+import { formatLongDate, productionSheetText, readDay, todayInBrazil } from "@/lib/format";
 import { productionForDate } from "@/lib/queries";
 
 export default function ProductionPage({
@@ -20,7 +22,7 @@ export default function ProductionPage({
 async function ProductionSheet({ searchParams }: { searchParams: Promise<{ data?: string }> }) {
   await io();
   const { data } = await searchParams;
-  const date = parseDay(data, todayInBrazil());
+  const { day: date, invalid } = readDay(data, todayInBrazil());
   const lines = await productionForDate(date);
   const groups = new Map<string, typeof lines>();
   for (const line of lines) {
@@ -36,7 +38,9 @@ async function ProductionSheet({ searchParams }: { searchParams: Promise<{ data?
       <p className="mt-1 mb-4 text-sm text-stone-600">
         Soma de tudo que precisa sair da cozinha neste dia, sem os pedidos cancelados. {meals} marmita{meals === 1 ? "" : "s"} no total.
       </p>
+      <DateNotice invalid={invalid} />
       <DateNav date={date} path="/producao" />
+      {lines.length === 0 ? null : <ProductionActions text={productionSheetText(formatLongDate(date), lines, meals)} />}
       {lines.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-orange-900/20 bg-white/70 p-5 text-sm text-stone-600">
           Ainda não há produção neste dia. Os totais aparecem quando os pedidos forem lançados.

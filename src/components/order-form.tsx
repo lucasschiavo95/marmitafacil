@@ -107,7 +107,7 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
           </div>
         </div>
         <label className="flex items-center gap-2 text-sm text-stone-700">
-          <input type="checkbox" name="paid" className="size-5 accent-orange-800" />
+          <input type="checkbox" name="paid" className="size-6 accent-orange-800" />
           Já está pago
         </label>
         <div className="space-y-1.5">

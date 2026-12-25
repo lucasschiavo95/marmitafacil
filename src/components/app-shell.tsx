@@ -24,7 +24,7 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen flex-1 flex-col bg-[radial-gradient(circle_at_top,_#fff7ed,_#f6f1ea_42%,_#efe7dc)]">
-      <header className="sticky top-0 z-30 border-b border-orange-900/10 bg-[#fffaf4]/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-orange-900/10 bg-[#fffaf4]/90 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link href="/" className="min-w-0">
             <p className="font-heading text-lg leading-none text-orange-950">MarmitaFácil</p>
@@ -50,7 +50,7 @@ export function AppShell({
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-28 md:pb-10">{children}</main>
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-orange-900/10 bg-[#fffaf4]/95 backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-orange-900/10 bg-[#fffaf4]/95 backdrop-blur print:hidden md:hidden">
         <ul className="grid grid-cols-5">
           {LINKS.map((link) => {
             const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);

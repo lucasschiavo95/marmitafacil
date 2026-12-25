@@ -6,7 +6,7 @@ import { OrderEdit } from "@/components/order-edit";
 import { PageFallback } from "@/components/page-fallback";
 import { StatusBadge } from "@/components/status-badge";
 import { formatBRL, formatLongDate, PAYMENT_LABEL, whatsappHref } from "@/lib/format";
-import { getOrder } from "@/lib/queries";
+import { getOrder, listMenuItems } from "@/lib/queries";
 
 export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -22,11 +22,13 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   if (!Number.isInteger(orderId)) notFound();
   const order = await getOrder(orderId);
   if (!order) notFound();
+  const menu = await listMenuItems();
   const whatsapp = whatsappHref(order.phone);
+  const locked = order.status === "cancelado";
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link href={`/pedidos?data=${order.delivery_date}`} className="inline-block py-2 text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
+      <Link href={`/pedidos?data=${order.delivery_date}`} className="inline-flex min-h-10 items-center text-sm font-medium text-orange-900 underline-offset-4 hover:underline">
         Voltar aos pedidos
       </Link>
       <div className="mt-3 flex items-start justify-between gap-3">
@@ -44,7 +46,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
         <p><strong>Pagamento:</strong> {PAYMENT_LABEL[order.payment_method] ?? order.payment_method} · {order.paid ? "pago" : "a receber"}</p>
         {order.notes ? <p><strong>Observações:</strong> {order.notes}</p> : null}
         {whatsapp ? (
-          <a href={whatsapp} target="_blank" rel="noreferrer" className="inline-block py-2 font-medium text-orange-900 underline-offset-4 hover:underline">
+          <a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center font-medium text-orange-900 underline-offset-4 hover:underline">
             Abrir conversa no WhatsApp
           </a>
         ) : null}
@@ -68,10 +70,20 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
 
       <section className="mt-4 rounded-2xl border border-orange-900/10 bg-white p-4">
         <h2 className="mb-3 font-heading text-xl text-orange-950">Atualizar pedido</h2>
-        <OrderActions orderId={order.id} status={order.status} paid={order.paid} />
+        {locked ? (
+          <p className="text-sm text-stone-700">Este pedido foi cancelado e não pode mais ser alterado.</p>
+        ) : (
+          <OrderActions orderId={order.id} status={order.status} paid={order.paid} />
+        )}
       </section>
 
-      <OrderEdit order={order} />
+      {locked ? null : (
+        <OrderEdit
+          key={order.items.map((item) => `${item.id}:${item.quantity}`).join("|")}
+          order={order}
+          menu={menu}
+        />
+      )}
     </div>
   );
 }

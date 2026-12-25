@@ -35,7 +35,7 @@ export function OrderActions({
         <Button
           type="button"
           disabled={pending}
-          className="bg-orange-900 text-orange-50 hover:bg-orange-800"
+          className="h-10 bg-orange-900 text-orange-50 hover:bg-orange-800"
           onClick={() => run(() => updateOrderStatus(orderId, next))}
         >
           {pending ? "Salvando..." : `Avançar para ${STATUS_LABEL[next]}`}
@@ -47,6 +47,7 @@ export function OrderActions({
             key={item}
             type="button"
             variant={item === "cancelado" ? "destructive" : "outline"}
+            className="h-10"
             disabled={pending}
             onClick={() => {
               if (item === "cancelado" && !window.confirm("Cancelar este pedido? Ele sai da produção e das entregas.")) return;
@@ -60,6 +61,7 @@ export function OrderActions({
       <Button
         type="button"
         variant="secondary"
+        className="h-10"
         disabled={pending}
         onClick={() => run(() => setOrderPaid(orderId, !paid))}
       >

@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  canChangeOrderStatus,
   formatShortDate,
   isIsoDate,
+  menuNameKey,
   parsePriceToCents,
+  parseQuantity,
+  productionSheetText,
+  readDay,
   shiftDay,
   whatsappHref,
 } from "./format.ts";
@@ -36,4 +41,42 @@ test("formats dates for Brazilian readers", () => {
 test("builds a WhatsApp link only for a usable phone", () => {
   assert.equal(whatsappHref("11987654321"), "https://wa.me/5511987654321");
   assert.equal(whatsappHref("123"), null);
+});
+
+test("keeps a cancelled order closed", () => {
+  assert.equal(canChangeOrderStatus("novo", "preparo"), true);
+  assert.equal(canChangeOrderStatus("cancelado", "novo"), false);
+  assert.equal(canChangeOrderStatus("entregue", "entregue"), false);
+});
+
+test("flags an impossible day instead of accepting it", () => {
+  assert.deepEqual(readDay("2026-12-25", "2026-12-01"), { day: "2026-12-25", invalid: false });
+  assert.deepEqual(readDay("2026-02-31", "2026-12-25"), { day: "2026-12-25", invalid: true });
+  assert.deepEqual(readDay(undefined, "2026-12-25"), { day: "2026-12-25", invalid: false });
+});
+
+test("treats menu names as the same item despite case and spaces", () => {
+  assert.equal(menuNameKey("  Frango   Grelhado "), "frango grelhado");
+  assert.equal(menuNameKey("Frango grelhado"), menuNameKey("FRANGO GRELHADO"));
+});
+
+test("reads order quantities from 0 to 99", () => {
+  assert.equal(parseQuantity(""), 0);
+  assert.equal(parseQuantity("2"), 2);
+  assert.equal(parseQuantity("100"), null);
+  assert.equal(parseQuantity("1.5"), null);
+});
+
+test("writes the kitchen sheet as plain text", () => {
+  const text = productionSheetText(
+    "Sexta-feira, 25 de dezembro",
+    [
+      { category: "Marmita", name: "Frango grelhado", quantity: 2 },
+      { category: "Bebida", name: "Suco de laranja", quantity: 1 },
+    ],
+    2,
+  );
+  assert.match(text, /2 marmitas/);
+  assert.match(text, /2× Frango grelhado/);
+  assert.match(text, /1× Suco de laranja/);
 });

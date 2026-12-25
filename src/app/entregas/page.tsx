@@ -2,10 +2,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { DateNav } from "@/components/date-nav";
+import { DateNotice } from "@/components/date-notice";
 import { DeliveryActions } from "@/components/delivery-actions";
 import { PageFallback } from "@/components/page-fallback";
 import { StatusBadge } from "@/components/status-badge";
-import { formatBRL, parseDay, todayInBrazil, whatsappHref } from "@/lib/format";
+import { formatBRL, readDay, todayInBrazil, whatsappHref } from "@/lib/format";
 import { listOrders } from "@/lib/queries";
 
 export default function DeliveriesPage({
@@ -23,7 +24,7 @@ export default function DeliveriesPage({
 async function DeliveryBoard({ searchParams }: { searchParams: Promise<{ data?: string }> }) {
   await io();
   const { data } = await searchParams;
-  const day = parseDay(data, todayInBrazil());
+  const { day, invalid } = readDay(data, todayInBrazil());
   const orders = (await listOrders(day)).filter(
     (order) => order.status === "preparo" || order.status === "saiu" || order.status === "novo",
   );
@@ -41,6 +42,7 @@ async function DeliveryBoard({ searchParams }: { searchParams: Promise<{ data?: 
       <p className="mt-1 mb-4 text-sm text-stone-600">
         Pedidos agrupados por bairro. Abra o WhatsApp do cliente e marque quando sair ou quando for entregue.
       </p>
+      <DateNotice invalid={invalid} />
       <DateNav date={day} path="/entregas" />
       {orders.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-orange-900/20 bg-white/70 p-5 text-sm text-stone-600">
@@ -63,6 +65,7 @@ async function DeliveryBoard({ searchParams }: { searchParams: Promise<{ data?: 
                           </Link>
                           <p className="text-sm text-stone-600">{order.address || "Endereço não informado"}</p>
                           <p className="text-sm text-stone-600">{formatBRL(order.total_cents)} · {order.paid ? "pago" : "cobrar na entrega"}</p>
+                          {order.notes ? <p className="mt-1 text-sm font-medium text-orange-950">{order.notes}</p> : null}
                         </div>
                         <StatusBadge status={order.status} />
                       </div>

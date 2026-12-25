@@ -48,10 +48,6 @@ export function formatShortDate(isoDate: string): string {
   return `${day}/${month}/${year}`;
 }
 
-export function parseDay(value: string | undefined, fallback: string): string {
-  return value && isIsoDate(value) ? value : fallback;
-}
-
 export function shiftDay(isoDate: string, days: number): string {
   const [year, month, day] = isoDate.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day + days));
@@ -60,6 +56,45 @@ export function shiftDay(isoDate: string, days: number): string {
 
 export function isOrderStatus(value: string): value is OrderStatus {
   return (ORDER_STATUSES as readonly string[]).includes(value);
+}
+
+export function canChangeOrderStatus(from: OrderStatus, to: OrderStatus): boolean {
+  return from !== "cancelado" && from !== to;
+}
+
+export function readDay(value: string | undefined, fallback: string): { day: string; invalid: boolean } {
+  if (!value) return { day: fallback, invalid: false };
+  if (isIsoDate(value)) return { day: value, invalid: false };
+  return { day: fallback, invalid: true };
+}
+
+export function menuNameKey(name: string): string {
+  return name.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR");
+}
+
+export function parseQuantity(value: unknown): number | null {
+  const raw = String(value ?? "").trim();
+  if (raw === "") return 0;
+  if (!/^\d{1,2}$/.test(raw)) return null;
+  const quantity = Number(raw);
+  return quantity <= 99 ? quantity : null;
+}
+
+export function productionSheetText(
+  dateLabel: string,
+  lines: { category: string; name: string; quantity: number }[],
+  meals: number,
+): string {
+  const groups = new Map<string, typeof lines>();
+  for (const line of lines) {
+    const current = groups.get(line.category) ?? [];
+    current.push(line);
+    groups.set(line.category, current);
+  }
+  const body = [...groups.entries()]
+    .map(([category, items]) => [category, ...items.map((item) => `${item.quantity}× ${item.name}`)].join("\n"))
+    .join("\n\n");
+  return [`Produção de ${dateLabel}`, `${meals} marmita${meals === 1 ? "" : "s"}`, body].filter(Boolean).join("\n\n");
 }
 
 export function formatBRL(cents: number): string {

@@ -4,7 +4,8 @@ import { DateNav } from "@/components/date-nav";
 import { OrderCard } from "@/components/order-card";
 import { PageFallback } from "@/components/page-fallback";
 import { buttonVariants } from "@/components/ui/button";
-import { isOrderStatus, parseDay, STATUS_LABEL, todayInBrazil } from "@/lib/format";
+import { isOrderStatus, readDay, STATUS_LABEL, todayInBrazil } from "@/lib/format";
+import { DateNotice } from "@/components/date-notice";
 import { listOrders, searchOrdersOnOtherDays } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { io } from "next/cache";
@@ -31,7 +32,7 @@ async function OrdersList({
   await io();
   const { status, data, q } = await searchParams;
   const filter = status && isOrderStatus(status) ? status : undefined;
-  const day = parseDay(data, todayInBrazil());
+  const { day, invalid } = readDay(data, todayInBrazil());
   const search = q?.trim() ?? "";
   const orders = await listOrders(day, filter, search);
   const otherDayOrders = search ? await searchOrdersOnOtherDays(day, search, filter) : [];
@@ -47,6 +48,7 @@ async function OrdersList({
           Novo pedido
         </Link>
       </div>
+      <DateNotice invalid={invalid} />
       <DateNav date={day} path="/pedidos" extra={{ status: filter, q: search || undefined }} />
       <form action="/pedidos" className="mb-4 flex gap-2">
         <input type="hidden" name="data" value={day} />
@@ -72,7 +74,7 @@ async function OrdersList({
               key={item}
               href={`/pedidos?${params.toString()}`}
               className={cn(
-                "rounded-full px-3 py-1.5 text-sm whitespace-nowrap",
+                "inline-flex min-h-10 items-center rounded-full px-3 py-2 text-sm whitespace-nowrap",
                 active ? "bg-orange-900 text-orange-50" : "bg-white text-stone-700 ring-1 ring-orange-900/10",
               )}
             >
