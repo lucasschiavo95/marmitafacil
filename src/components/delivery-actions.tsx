@@ -32,7 +32,11 @@ export function DeliveryActions({ orderId, status }: { orderId: number; status: 
           Saiu para entrega
         </Button>
       ) : null}
-      {status === "saiu" ? (
+      {status === "entregue" ? (
+        <Button type="button" variant="outline" disabled={pending} onClick={() => move("saiu")} className="h-10">
+          Voltar para saiu
+        </Button>
+      ) : status === "saiu" ? (
         <Button type="button" disabled={pending} onClick={() => move("entregue")} className="h-10 bg-orange-900 text-orange-50 hover:bg-orange-800">
           Marcar entregue
         </Button>

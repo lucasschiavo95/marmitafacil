@@ -25,9 +25,11 @@ async function DeliveryBoard({ searchParams }: { searchParams: Promise<{ data?: 
   await io();
   const { data } = await searchParams;
   const { day, invalid } = readDay(data, todayInBrazil());
-  const orders = (await listOrders(day)).filter(
+  const dayOrders = await listOrders(day);
+  const orders = dayOrders.filter(
     (order) => order.status === "preparo" || order.status === "saiu" || order.status === "novo",
   );
+  const delivered = dayOrders.filter((order) => order.status === "entregue");
   const groups = new Map<string, typeof orders>();
   for (const order of orders) {
     const key = order.neighborhood || "Sem bairro";
@@ -54,35 +56,51 @@ async function DeliveryBoard({ searchParams }: { searchParams: Promise<{ data?: 
             <section key={neighborhood}>
               <h2 className="mb-2 font-heading text-xl text-orange-950">{neighborhood}</h2>
               <div className="grid gap-3">
-                {items.map((order) => {
-                  const whatsapp = whatsappHref(order.phone);
-                  return (
-                    <article key={order.id} className="rounded-2xl border border-orange-900/10 bg-white p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <Link href={`/pedidos/${order.id}`} className="inline-flex min-h-10 items-center font-medium text-stone-900 hover:underline">
-                            {order.customer_name}
-                          </Link>
-                          <p className="text-sm text-stone-600">{order.address || "Endereço não informado"}</p>
-                          <p className="text-sm text-stone-600">{formatBRL(order.total_cents)} · {order.paid ? "pago" : "cobrar na entrega"}</p>
-                          {order.notes ? <p className="mt-1 text-sm font-medium text-orange-950">Observação: {order.notes}</p> : null}
-                        </div>
-                        <StatusBadge status={order.status} />
-                      </div>
-                      {whatsapp ? (
-                        <a href={whatsapp} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-orange-900 hover:underline">
-                          Chamar no WhatsApp
-                        </a>
-                      ) : null}
-                      <DeliveryActions orderId={order.id} status={order.status} />
-                    </article>
-                  );
-                })}
+                {items.map((order) => (
+                  <DeliveryCard key={order.id} order={order} />
+                ))}
               </div>
             </section>
           ))}
         </div>
       )}
+      {delivered.length > 0 ? (
+        <section className="mt-8">
+          <h2 className="mb-2 font-heading text-xl text-orange-950">Já entregues</h2>
+          <p className="mb-3 text-sm text-stone-600">O pedido continua aqui depois da entrega. Se ainda não foi pago, o valor segue em aberto.</p>
+          <div className="grid gap-3">
+            {delivered.map((order) => (
+              <DeliveryCard key={order.id} order={order} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
+  );
+}
+
+function DeliveryCard({ order }: { order: Awaited<ReturnType<typeof listOrders>>[number] }) {
+  const whatsapp = whatsappHref(order.phone);
+  const payment = order.paid ? "pago" : order.status === "entregue" ? "ainda a receber" : "cobrar na entrega";
+  return (
+    <article className="rounded-2xl border border-orange-900/10 bg-white p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <Link href={`/pedidos/${order.id}`} className="inline-flex min-h-10 items-center font-medium text-stone-900 hover:underline">
+            {order.customer_name}
+          </Link>
+          <p className="text-sm text-stone-600">{order.address || "Endereço não informado"}</p>
+          <p className="text-sm text-stone-600">{formatBRL(order.total_cents)} · {payment}</p>
+          {order.notes ? <p className="mt-1 text-sm font-medium text-orange-950">Observação: {order.notes}</p> : null}
+        </div>
+        <StatusBadge status={order.status} />
+      </div>
+      {whatsapp ? (
+        <a href={whatsapp} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-10 items-center text-sm font-medium text-orange-900 hover:underline">
+          Chamar no WhatsApp
+        </a>
+      ) : null}
+      <DeliveryActions orderId={order.id} status={order.status} />
+    </article>
   );
 }

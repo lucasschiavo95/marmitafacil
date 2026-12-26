@@ -78,11 +78,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
       </section>
 
       {locked ? null : (
-        <OrderEdit
-          key={order.items.map((item) => `${item.id}:${item.quantity}`).join("|")}
-          order={order}
-          menu={menu}
-        />
+        <OrderEdit order={order} menu={menu} />
       )}
     </div>
   );

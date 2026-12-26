@@ -18,6 +18,7 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
   const [nameError, setNameError] = useState<string | null>(null);
   const [itemError, setItemError] = useState<string | null>(null);
   const [deliveryDate, setDeliveryDate] = useState(today);
+  const [payment, setPayment] = useState("pix");
 
   const total = useMemo(
     () => items.reduce((sum, item) => sum + (qty[item.id] ?? 0) * item.price_cents, 0),
@@ -69,11 +70,11 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="delivery_date">Data da entrega</Label>
+            <Label htmlFor="novo_delivery_date">Data da entrega</Label>
             <label className="relative flex h-10 cursor-pointer items-center rounded-lg border border-input px-2.5 text-sm">
               <span>{deliveryDate ? formatShortDate(deliveryDate) : "Escolher data"}</span>
               <input
-                id="delivery_date"
+                id="novo_delivery_date"
                 name="delivery_date"
                 type="date"
                 value={deliveryDate}
@@ -84,11 +85,12 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
             </label>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="payment_method">Pagamento</Label>
+            <Label htmlFor="novo_payment_method">Pagamento</Label>
             <select
-              id="payment_method"
+              id="novo_payment_method"
               name="payment_method"
-              defaultValue="pix"
+              value={payment}
+              onChange={(event) => setPayment(event.target.value)}
               className="h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
             >
               <option value="pix">Pix</option>
@@ -102,8 +104,8 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
           Já está pago
         </label>
         <div className="space-y-1.5">
-          <Label htmlFor="notes">Observações</Label>
-          <Textarea id="notes" name="notes" placeholder="Sem cebola, troco, horário..." />
+          <Label htmlFor="novo_notes">Observações</Label>
+          <Textarea id="novo_notes" name="notes" placeholder="Sem cebola, troco, horário..." />
         </div>
       </section>
 
@@ -154,8 +156,8 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} placeholder={placeholder} required={required} className="h-10" />
+      <Label htmlFor={`novo_${name}`}>{label}</Label>
+      <Input id={`novo_${name}`} name={name} placeholder={placeholder} required={required} className="h-10" />
     </div>
   );
 }

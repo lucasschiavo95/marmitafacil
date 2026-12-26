@@ -69,7 +69,7 @@ async function TodayBoard() {
         <Kpi label="Pedidos de hoje" value={String(data.activeCount)} />
         <Kpi label="Marmitas a produzir" value={String(data.meals)} hint="Sem bebidas e sobremesas" />
         <Kpi label="Faturamento do dia" value={formatBRL(data.revenue)} />
-        <Kpi label="Ainda a receber" value={formatBRL(data.unpaid)} />
+        <Kpi label="Ainda a receber" value={formatBRL(data.unpaid)} hint="Inclui entregas ainda não pagas" />
       </section>
 
       <section className="mt-8 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">

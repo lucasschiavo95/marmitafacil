@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteMenuItem, saveBusinessName, saveMenuItem, setMenuItemActive, type ActionState } from "@/lib/menu-actions";
 import { formatBRL, MENU_CATEGORIES } from "@/lib/format";
@@ -18,10 +18,18 @@ export function MenuManager({ items, businessName }: { items: MenuItem[]; busine
   const [editing, setEditing] = useState<MenuItem | null>(null);
   const [draft, setDraft] = useState(emptyDraft);
   const [state, action, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
+    const submitted = {
+      name: String(formData.get("name") ?? ""),
+      category: String(formData.get("category") ?? "Marmita"),
+      price: String(formData.get("price") ?? ""),
+      description: String(formData.get("description") ?? ""),
+    };
     const result = await saveMenuItem(prev, formData);
     if (result.ok) {
       setEditing(null);
       setDraft(emptyDraft);
+    } else {
+      setDraft(submitted);
     }
     return result;
   }, initial);
@@ -29,6 +37,7 @@ export function MenuManager({ items, businessName }: { items: MenuItem[]; busine
   const router = useRouter();
   const [busy, start] = useTransition();
   const [menuError, setMenuError] = useState<string | null>(null);
+  const categoryRef = useRef<HTMLSelectElement>(null);
 
   function startEdit(item: MenuItem) {
     setEditing(item);
@@ -53,7 +62,17 @@ export function MenuManager({ items, businessName }: { items: MenuItem[]; busine
           </Button>
         </form>
 
-        <form action={action} noValidate className="space-y-3 rounded-2xl border border-orange-900/10 bg-white p-4">
+        <form
+          action={action}
+          noValidate
+          className="space-y-3 rounded-2xl border border-orange-900/10 bg-white p-4"
+          onReset={() => {
+            const category = draft.category;
+            queueMicrotask(() => {
+              if (categoryRef.current) categoryRef.current.value = category;
+            });
+          }}
+        >
           <h2 className="font-heading text-xl text-orange-950">{editing ? "Editar item" : "Novo item"}</h2>
           <input type="hidden" name="id" value={editing?.id ?? ""} />
           <div className="space-y-1.5">
@@ -63,6 +82,7 @@ export function MenuManager({ items, businessName }: { items: MenuItem[]; busine
           <div className="space-y-1.5">
             <Label htmlFor="category">Categoria</Label>
             <select
+              ref={categoryRef}
               id="category"
               name="category"
               value={draft.category}
