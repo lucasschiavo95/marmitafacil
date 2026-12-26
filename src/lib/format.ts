@@ -80,18 +80,63 @@ export function parseQuantity(value: unknown): number | null {
   return quantity <= 99 ? quantity : null;
 }
 
+export const FIELD_LIMITS = {
+  customerName: 80,
+  phone: 30,
+  neighborhood: 60,
+  address: 160,
+  notes: 400,
+  menuName: 80,
+  description: 240,
+  businessName: 80,
+} as const;
+
+export function customerError(customer: {
+  customerName: string;
+  phone: string;
+  neighborhood: string;
+  address: string;
+  notes: string;
+  payment: string;
+  deliveryDate: string;
+}): string | null {
+  if (customer.customerName.length < 2) return "Informe o nome do cliente.";
+  if (customer.customerName.length > FIELD_LIMITS.customerName) return "O nome do cliente está longo demais.";
+  if (customer.phone && digitsOnly(customer.phone).length < 10) {
+    return "Informe o WhatsApp com DDD, como 11 98888-1234.";
+  }
+  if (customer.phone.length > FIELD_LIMITS.phone) return "O WhatsApp está longo demais.";
+  if (customer.neighborhood.length > FIELD_LIMITS.neighborhood) return "O bairro está longo demais.";
+  if (customer.address.length > FIELD_LIMITS.address) return "O endereço está longo demais.";
+  if (customer.notes.length > FIELD_LIMITS.notes) return "A observação está longa demais.";
+  if (!isPaymentMethod(customer.payment)) return "Escolha a forma de pagamento.";
+  if (!isIsoDate(customer.deliveryDate)) return "Informe uma data de entrega válida.";
+  return null;
+}
+
+function categoryRank(category: string): number {
+  const index = MENU_CATEGORIES.indexOf(category as (typeof MENU_CATEGORIES)[number]);
+  return index === -1 ? MENU_CATEGORIES.length : index;
+}
+
+export function groupByCategory<T extends { category: string }>(items: T[]): [string, T[]][] {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const current = groups.get(item.category) ?? [];
+    current.push(item);
+    groups.set(item.category, current);
+  }
+  return [...groups.entries()].sort(
+    ([left], [right]) => categoryRank(left) - categoryRank(right) || left.localeCompare(right, "pt-BR"),
+  );
+}
+
 export function productionSheetText(
   dateLabel: string,
   lines: { category: string; name: string; quantity: number }[],
   meals: number,
 ): string {
-  const groups = new Map<string, typeof lines>();
-  for (const line of lines) {
-    const current = groups.get(line.category) ?? [];
-    current.push(line);
-    groups.set(line.category, current);
-  }
-  const body = [...groups.entries()]
+  const body = groupByCategory(lines)
     .map(([category, items]) => [category, ...items.map((item) => `${item.quantity}× ${item.name}`)].join("\n"))
     .join("\n\n");
   return [`Produção de ${dateLabel}`, `${meals} marmita${meals === 1 ? "" : "s"}`, body].filter(Boolean).join("\n\n");

@@ -2,13 +2,10 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { updateOrderDetails, type ActionState } from "@/lib/order-actions";
-import { QuantityStepper } from "@/components/quantity-stepper";
-import { formatBRL, formatShortDate } from "@/lib/format";
+import { DeliveryDateField, NotesField, OrderTextField, PaymentField, QuantityRow } from "@/components/order-fields";
+import { formatBRL } from "@/lib/format";
 import type { MenuItem, Order } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 
 const initial: ActionState = {};
 
@@ -69,44 +66,17 @@ export function OrderEdit({ order, menu }: { order: Order; menu: MenuItem[] }) {
         <form action={action} className="mt-3 space-y-3">
           <input type="hidden" name="order_id" value={order.id} />
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Nome" name="customer_name" value={customerName} onChange={setCustomerName} />
-            <Field label="WhatsApp" name="phone" value={phone} onChange={setPhone} />
-            <Field label="Bairro" name="neighborhood" value={neighborhood} onChange={setNeighborhood} />
-            <Field label="Endereço" name="address" value={address} onChange={setAddress} />
-            <div className="space-y-1.5">
-              <Label htmlFor="edit_delivery_date">Data da entrega</Label>
-              <label className="relative flex h-10 cursor-pointer items-center rounded-lg border border-input px-2.5 text-sm">
-                <span>{formatShortDate(deliveryDate)}</span>
-                <input
-                  id="edit_delivery_date"
-                  name="delivery_date"
-                  type="date"
-                  value={deliveryDate}
-                  onChange={(event) => setDeliveryDate(event.target.value)}
-                  aria-label="Data da entrega"
-                  className="absolute inset-0 cursor-pointer opacity-0"
-                />
-              </label>
+            <OrderTextField id="edit_customer_name" label="Nome" name="customer_name" value={customerName} onChange={setCustomerName} />
+            <div>
+              <OrderTextField id="edit_phone" label="WhatsApp" name="phone" value={phone} onChange={setPhone} />
+              {state.error?.includes("WhatsApp") ? <p className="mt-1 text-sm text-red-700">{state.error}</p> : null}
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="edit_payment_method">Pagamento</Label>
-              <select
-                id="edit_payment_method"
-                name="payment_method"
-                value={payment}
-                onChange={(event) => setPayment(event.target.value)}
-                className="h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
-              >
-                <option value="pix">Pix</option>
-                <option value="dinheiro">Dinheiro</option>
-                <option value="cartao">Cartão</option>
-              </select>
-            </div>
+            <OrderTextField id="edit_neighborhood" label="Bairro" name="neighborhood" value={neighborhood} onChange={setNeighborhood} />
+            <OrderTextField id="edit_address" label="Endereço" name="address" value={address} onChange={setAddress} />
+            <DeliveryDateField id="edit_delivery_date" value={deliveryDate} onChange={setDeliveryDate} />
+            <PaymentField id="edit_payment_method" value={payment} onChange={setPayment} />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="edit_notes">Observações</Label>
-            <Textarea id="edit_notes" name="notes" value={notes} onChange={(event) => setNotes(event.target.value)} />
-          </div>
+          <NotesField id="edit_notes" value={notes} onChange={setNotes} />
           <div className="space-y-3">
             <h3 className="font-heading text-lg text-orange-950">Itens</h3>
             {order.items.map((item) => (
@@ -134,56 +104,12 @@ export function OrderEdit({ order, menu }: { order: Order; menu: MenuItem[] }) {
               <strong className="text-orange-950">{formatBRL(total)}</strong>
             </p>
           </div>
-          {state.error ? <p className="text-sm text-red-700">{state.error}</p> : null}
+          {state.error && !state.error.includes("WhatsApp") ? <p className="text-sm text-red-700">{state.error}</p> : null}
           <Button type="submit" disabled={pending} className="h-10 bg-orange-900 text-orange-50 hover:bg-orange-800">
             {pending ? "Salvando..." : "Salvar correção"}
           </Button>
         </form>
       </details>
-    </div>
-  );
-}
-
-function QuantityRow({
-  label,
-  price,
-  quantity,
-  inputName,
-  onChange,
-}: {
-  label: string;
-  price: number;
-  quantity: number;
-  inputName: string;
-  onChange: (quantity: number) => void;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3 border-b border-stone-100 pb-3">
-      <div>
-        <p className="font-medium text-stone-900">{label}</p>
-        <p className="text-sm text-stone-600">{formatBRL(price)}</p>
-      </div>
-      <QuantityStepper label={label} quantity={quantity} inputName={inputName} onChange={onChange} />
-    </div>
-  );
-}
-
-function Field({
-  label,
-  name,
-  value,
-  onChange,
-}: {
-  label: string;
-  name: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const id = `edit_${name}`;
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} name={name} value={value} onChange={(event) => onChange(event.target.value)} className="h-10" />
     </div>
   );
 }

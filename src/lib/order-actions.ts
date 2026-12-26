@@ -6,9 +6,8 @@ import { refreshAll, text, type ActionState } from "@/lib/action-helpers";
 import { sql, withTransaction } from "@/lib/db";
 import {
   canChangeOrderStatus,
-  isIsoDate,
+  customerError,
   isOrderStatus,
-  isPaymentMethod,
   parseQuantity,
   todayInBrazil,
   type OrderStatus,
@@ -27,13 +26,6 @@ function readCustomer(form: FormData) {
     payment: text(form, "payment_method") || "pix",
     deliveryDate: text(form, "delivery_date") || todayInBrazil(),
   };
-}
-
-function customerError(customer: ReturnType<typeof readCustomer>): string | null {
-  if (customer.customerName.length < 2) return "Informe o nome do cliente.";
-  if (!isPaymentMethod(customer.payment)) return "Escolha a forma de pagamento.";
-  if (!isIsoDate(customer.deliveryDate)) return "Informe uma data de entrega válida.";
-  return null;
 }
 
 export async function createOrder(_prev: ActionState, form: FormData): Promise<ActionState> {

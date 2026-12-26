@@ -4,7 +4,7 @@ import { DateNav } from "@/components/date-nav";
 import { DateNotice } from "@/components/date-notice";
 import { PageFallback } from "@/components/page-fallback";
 import { ProductionActions } from "@/components/production-actions";
-import { formatLongDate, productionSheetText, readDay, todayInBrazil } from "@/lib/format";
+import { formatLongDate, groupByCategory, productionSheetText, readDay, todayInBrazil } from "@/lib/format";
 import { productionForDate } from "@/lib/queries";
 
 export default function ProductionPage({
@@ -24,12 +24,7 @@ async function ProductionSheet({ searchParams }: { searchParams: Promise<{ data?
   const { data } = await searchParams;
   const { day: date, invalid } = readDay(data, todayInBrazil());
   const lines = await productionForDate(date);
-  const groups = new Map<string, typeof lines>();
-  for (const line of lines) {
-    const current = groups.get(line.category) ?? [];
-    current.push(line);
-    groups.set(line.category, current);
-  }
+  const groups = groupByCategory(lines);
   const meals = lines.filter((line) => line.category.toLowerCase() === "marmita").reduce((sum, line) => sum + line.quantity, 0);
 
   return (
@@ -47,7 +42,7 @@ async function ProductionSheet({ searchParams }: { searchParams: Promise<{ data?
         </p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          {[...groups.entries()].map(([category, items]) => (
+          {groups.map(([category, items]) => (
             <section key={category} className="rounded-2xl border border-orange-900/10 bg-white p-4">
               <h2 className="font-heading text-xl text-orange-950">{category}</h2>
               <ul className="mt-3">

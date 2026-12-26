@@ -2,7 +2,7 @@
 
 import { refreshAll, text, type ActionState } from "@/lib/action-helpers";
 import { sql, withTransaction } from "@/lib/db";
-import { menuNameKey, normalizeCategory, parsePriceToCents } from "@/lib/format";
+import { FIELD_LIMITS, menuNameKey, normalizeCategory, parsePriceToCents } from "@/lib/format";
 import { assertSameOriginWrite } from "@/lib/guard";
 
 export type { ActionState };
@@ -15,6 +15,8 @@ export async function saveMenuItem(_prev: ActionState, form: FormData): Promise<
   const category = normalizeCategory(text(form, "category") || "Marmita");
   const price = parsePriceToCents(text(form, "price"));
   if (name.length < 2) return { error: "Informe o nome do item." };
+  if (name.length > FIELD_LIMITS.menuName) return { error: "O nome do item está longo demais." };
+  if (description.length > FIELD_LIMITS.description) return { error: "A descrição está longa demais." };
   if (price === null) return { error: "Informe um preço válido, como 22,00." };
 
   const duplicate = await sql<{ id: number }>(
@@ -74,6 +76,7 @@ export async function saveBusinessName(_prev: ActionState, form: FormData): Prom
   await assertSameOriginWrite();
   const name = text(form, "business_name");
   if (name.length < 2) return { error: "Informe o nome da marmitaria." };
+  if (name.length > FIELD_LIMITS.businessName) return { error: "O nome da marmitaria está longo demais." };
   await sql(
     `insert into settings (key, value) values ('business_name', $1)
      on conflict (key) do update set value = excluded.value`,

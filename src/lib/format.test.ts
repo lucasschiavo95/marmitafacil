@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   canChangeOrderStatus,
+  customerError,
   formatShortDate,
+  groupByCategory,
   isIsoDate,
   menuNameKey,
   parsePriceToCents,
@@ -65,6 +67,51 @@ test("reads order quantities from 0 to 99", () => {
   assert.equal(parseQuantity("2"), 2);
   assert.equal(parseQuantity("100"), null);
   assert.equal(parseQuantity("1.5"), null);
+});
+
+const validCustomer = {
+  customerName: "Paula Mendes",
+  phone: "11 98888-1234",
+  neighborhood: "Lapa",
+  address: "Rua Catão, 10",
+  notes: "Sem cebola",
+  payment: "pix",
+  deliveryDate: "2026-12-26",
+};
+
+test("accepts a complete customer and rejects a short WhatsApp", () => {
+  assert.equal(customerError(validCustomer), null);
+  assert.equal(customerError({ ...validCustomer, phone: "" }), null);
+  assert.equal(customerError({ ...validCustomer, customerName: "A" }), "Informe o nome do cliente.");
+  assert.equal(
+    customerError({ ...validCustomer, phone: "98888" }),
+    "Informe o WhatsApp com DDD, como 11 98888-1234.",
+  );
+  assert.equal(customerError({ ...validCustomer, payment: "boleto" }), "Escolha a forma de pagamento.");
+  assert.equal(customerError({ ...validCustomer, deliveryDate: "2026-02-31" }), "Informe uma data de entrega válida.");
+});
+
+test("groups menu and production lines by category", () => {
+  const groups = groupByCategory([
+    { category: "Marmita", name: "Frango" },
+    { category: "Bebida", name: "Suco" },
+    { category: "Marmita", name: "Carne" },
+  ]);
+  assert.deepEqual(
+    groups.map(([category, items]) => [category, items.map((item) => item.name)]),
+    [
+      ["Marmita", ["Frango", "Carne"]],
+      ["Bebida", ["Suco"]],
+    ],
+  );
+  assert.deepEqual(
+    groupByCategory([
+      { category: "Bebida", name: "Suco" },
+      { category: "Sobremesa", name: "Pudim" },
+      { category: "Marmita", name: "Frango" },
+    ]).map(([category]) => category),
+    ["Marmita", "Bebida", "Sobremesa"],
+  );
 });
 
 test("writes the kitchen sheet as plain text", () => {

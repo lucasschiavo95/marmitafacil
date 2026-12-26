@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteMenuItem, saveBusinessName, saveMenuItem, setMenuItemActive, type ActionState } from "@/lib/menu-actions";
-import { formatBRL, MENU_CATEGORIES } from "@/lib/format";
+import { formatBRL, groupByCategory, MENU_CATEGORIES } from "@/lib/format";
 import type { MenuItem } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -142,63 +142,75 @@ export function MenuManager({ items, businessName }: { items: MenuItem[]; busine
             O cardápio está vazio. Cadastre as marmitas, bebidas e sobremesas que você vende.
           </p>
         ) : (
-          items.map((item) => (
-            <article key={item.id} className="rounded-2xl border border-orange-900/10 bg-white p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-medium text-stone-900">{item.name}</p>
-                  <p className="text-sm text-stone-600">
-                    {item.category} · {formatBRL(item.price_cents)}
-                    {item.active ? "" : " · fora do cardápio"}
-                  </p>
-                  {item.description ? <p className="mt-1 text-sm text-stone-700">{item.description}</p> : null}
-                </div>
-                <div className="flex flex-wrap justify-end gap-2">
-                  <Button type="button" variant="outline" className="h-10" onClick={() => startEdit(item)}>
-                    Editar
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    className="h-10"
-                    disabled={busy}
-                    onClick={() =>
-                      start(async () => {
-                        setMenuError(null);
-                        const result = await setMenuItemActive(item.id, !item.active);
-                        if (result.error) setMenuError(result.error);
-                        else router.refresh();
-                      })
-                    }
-                  >
-                    {item.active ? "Pausar" : "Reativar"}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    className="h-10"
-                    disabled={busy}
-                    onClick={() => {
-                      if (!window.confirm(`Apagar ${item.name} do cardápio? Os pedidos já lançados continuam com esse item.`)) return;
-                      start(async () => {
-                        setMenuError(null);
-                        const result = await deleteMenuItem(item.id);
-                        if (result.error) setMenuError(result.error);
-                        else {
-                          if (editing?.id === item.id) {
-                            setEditing(null);
-                            setDraft(emptyDraft);
-                          }
-                          router.refresh();
+          groupByCategory(
+            [...items].sort(
+              (left, right) =>
+                left.category.localeCompare(right.category, "pt-BR") ||
+                Number(right.active) - Number(left.active) ||
+                left.name.localeCompare(right.name, "pt-BR"),
+            ),
+          ).map(([category, group]) => (
+            <section key={category} className="space-y-3">
+              <h2 className="font-heading text-xl text-orange-950">{category}</h2>
+              {group.map((item) => (
+                <article key={item.id} className="rounded-2xl border border-orange-900/10 bg-white p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-medium text-stone-900">{item.name}</p>
+                      <p className="text-sm text-stone-600">
+                        {formatBRL(item.price_cents)}
+                        {item.active ? "" : " · fora do cardápio"}
+                      </p>
+                      {item.description ? <p className="mt-1 text-sm text-stone-700">{item.description}</p> : null}
+                    </div>
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <Button type="button" variant="outline" className="h-10" onClick={() => startEdit(item)}>
+                        Editar
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        className="h-10"
+                        disabled={busy}
+                        onClick={() =>
+                          start(async () => {
+                            setMenuError(null);
+                            const result = await setMenuItemActive(item.id, !item.active);
+                            if (result.error) setMenuError(result.error);
+                            else router.refresh();
+                          })
                         }
-                      });
-                    }}
-                  >
-                    Apagar
-                  </Button>
-                </div>
-              </div>
-            </article>
+                      >
+                        {item.active ? "Pausar" : "Reativar"}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        className="h-10"
+                        disabled={busy}
+                        onClick={() => {
+                          if (!window.confirm(`Apagar ${item.name} do cardápio? Os pedidos já lançados continuam com esse item.`)) return;
+                          start(async () => {
+                            setMenuError(null);
+                            const result = await deleteMenuItem(item.id);
+                            if (result.error) setMenuError(result.error);
+                            else {
+                              if (editing?.id === item.id) {
+                                setEditing(null);
+                                setDraft(emptyDraft);
+                              }
+                              router.refresh();
+                            }
+                          });
+                        }}
+                      >
+                        Apagar
+                      </Button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </section>
           ))
         )}
       </section>

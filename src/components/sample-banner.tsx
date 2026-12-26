@@ -1,4 +1,5 @@
-import { clearSampleData, dismissSampleBanner } from "@/lib/kitchen-actions";
+import { ClearSampleButton } from "@/components/clear-sample-button";
+import { dismissSampleBanner } from "@/lib/kitchen-actions";
 import { Button } from "@/components/ui/button";
 
 export function SampleBanner({ compact = false }: { compact?: boolean }) {
@@ -21,11 +22,7 @@ export function SampleBanner({ compact = false }: { compact?: boolean }) {
             </Button>
           </form>
         )}
-        <form action={clearSampleData}>
-          <Button type="submit" variant="secondary" className="h-10">
-            Limpar exemplo
-          </Button>
-        </form>
+        <ClearSampleButton />
       </div>
     </div>
   );

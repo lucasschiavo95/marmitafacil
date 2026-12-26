@@ -4,7 +4,7 @@ import { OrderCard } from "@/components/order-card";
 import { PageFallback } from "@/components/page-fallback";
 import { SampleBanner } from "@/components/sample-banner";
 import { buttonVariants } from "@/components/ui/button";
-import { formatBRL, formatLongDate } from "@/lib/format";
+import { formatBRL, formatLongDate, formatShortDate } from "@/lib/format";
 import { hasActiveMenu, otherOrderDates, todaySnapshot } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +40,7 @@ async function TodayBoard() {
             <span key={day}>
               {index > 0 ? " · " : null}
               <Link href={`/pedidos?data=${day}`} className="font-medium text-orange-900 underline-offset-4 hover:underline">
-                Ver pedidos de {day.split("-").reverse().join("/")}
+                Ver pedidos de {formatShortDate(day)}
               </Link>
             </span>
           ))}
