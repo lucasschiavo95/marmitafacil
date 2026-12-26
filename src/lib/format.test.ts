@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   canChangeOrderStatus,
   customerError,
+  deliverySheetText,
   formatShortDate,
   groupByCategory,
   isIsoDate,
@@ -22,6 +23,7 @@ test("reads Brazilian and dotted prices as cents", () => {
   assert.equal(parsePriceToCents("R$ 8"), 800);
   assert.equal(parsePriceToCents(""), null);
   assert.equal(parsePriceToCents("-1"), null);
+  assert.equal(parsePriceToCents("0"), 0);
 });
 
 test("accepts only real calendar dates", () => {
@@ -112,6 +114,28 @@ test("groups menu and production lines by category", () => {
     ]).map(([category]) => category),
     ["Marmita", "Bebida", "Sobremesa"],
   );
+});
+
+test("writes the delivery route as plain text", () => {
+  const text = deliverySheetText("Sábado, 26 de dezembro", [
+    {
+      neighborhood: "Lapa",
+      customer_name: "Carla Nunes",
+      address: "Rua Guaicurus, 90",
+      phone: "11 97777-2211",
+      notes: "sem salada",
+      paid: false,
+      total_cents: 5200,
+      items: [
+        { quantity: 2, name: "Frango grelhado" },
+        { quantity: 1, name: "Suco de laranja" },
+      ],
+    },
+  ]);
+  assert.match(text, /Entregas de Sábado, 26 de dezembro/);
+  assert.match(text, /Carla Nunes/);
+  assert.match(text, /Observação: sem salada/);
+  assert.match(text, /cobrar R\$\s*52,00/);
 });
 
 test("writes the kitchen sheet as plain text", () => {

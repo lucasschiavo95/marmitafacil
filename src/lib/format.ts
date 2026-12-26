@@ -131,6 +131,48 @@ export function groupByCategory<T extends { category: string }>(items: T[]): [st
   );
 }
 
+export function deliverySheetText(
+  dateLabel: string,
+  orders: {
+    neighborhood: string;
+    customer_name: string;
+    address: string;
+    phone: string;
+    notes: string;
+    paid: boolean;
+    total_cents: number;
+    items: { quantity: number; name: string }[];
+  }[],
+): string {
+  const groups = new Map<string, typeof orders>();
+  for (const order of orders) {
+    const key = order.neighborhood || "Sem bairro";
+    const current = groups.get(key) ?? [];
+    current.push(order);
+    groups.set(key, current);
+  }
+  const body = [...groups.entries()]
+    .map(([neighborhood, items]) => {
+      const lines = items.map((order) => {
+        const meal = order.items.map((item) => `${item.quantity}× ${item.name}`).join(", ");
+        const pay = order.paid ? "pago" : `cobrar ${formatBRL(order.total_cents)}`;
+        return [
+          order.customer_name,
+          order.address || "Endereço não informado",
+          order.phone,
+          meal,
+          order.notes ? `Observação: ${order.notes}` : "",
+          pay,
+        ]
+          .filter(Boolean)
+          .join("\n");
+      });
+      return [neighborhood, ...lines].join("\n\n");
+    })
+    .join("\n\n");
+  return [`Entregas de ${dateLabel}`, body].filter(Boolean).join("\n\n");
+}
+
 export function productionSheetText(
   dateLabel: string,
   lines: { category: string; name: string; quantity: number }[],

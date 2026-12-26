@@ -8,7 +8,9 @@ Sistema para marmitarias organizarem o dia: lançar pedidos que chegam pelo What
 - Lançar um pedido com cliente, itens, endereço, pagamento e data de entrega
 - O WhatsApp, quando informado, precisa ter DDD
 - Consultar pedidos, produção e entregas de outro dia
-- Buscar um pedido pelo nome, WhatsApp ou bairro
+- Buscar um pedido pelo nome, WhatsApp, bairro ou endereço
+- Reaproveitar nome, WhatsApp e endereço de quem já pediu
+- Ver só os pedidos a receber e copiar ou imprimir a lista de entregas
 - Corrigir os dados, os itens e as quantidades de um pedido já lançado
 - Mudar o status: novo, em preparo, saiu para entrega, entregue ou cancelado
 - Conferir a folha de produção, imprimir ou copiar os totais

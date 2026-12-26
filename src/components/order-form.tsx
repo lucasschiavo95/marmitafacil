@@ -4,12 +4,20 @@ import { useActionState, useMemo, useState } from "react";
 import { createOrder, type ActionState } from "@/lib/order-actions";
 import { DeliveryDateField, NotesField, OrderTextField, PaymentField, QuantityRow } from "@/components/order-fields";
 import { digitsOnly, formatBRL, groupByCategory } from "@/lib/format";
-import type { MenuItem } from "@/lib/queries";
+import type { MenuItem, RecentCustomer } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 
 const initial: ActionState = {};
 
-export function OrderForm({ items, today }: { items: MenuItem[]; today: string }) {
+export function OrderForm({
+  items,
+  customers,
+  today,
+}: {
+  items: MenuItem[];
+  customers: RecentCustomer[];
+  today: string;
+}) {
   const [state, action, pending] = useActionState(createOrder, initial);
   const [qty, setQty] = useState<Record<number, number>>({});
   const [nameError, setNameError] = useState<string | null>(null);
@@ -71,6 +79,34 @@ export function OrderForm({ items, today }: { items: MenuItem[]; today: string }
     >
       <section className="order-2 space-y-4 rounded-2xl border border-orange-900/10 bg-white p-4 sm:p-5 lg:order-1">
         <h2 className="font-heading text-xl text-orange-950">Cliente</h2>
+        {customers.length > 0 ? (
+          <div className="space-y-1.5">
+            <label htmlFor="cliente_anterior" className="text-sm font-medium text-stone-700">
+              Cliente que já pediu
+            </label>
+            <select
+              id="cliente_anterior"
+              defaultValue=""
+              className="h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
+              onChange={(event) => {
+                const customer = customers[Number(event.target.value)];
+                if (!customer) return;
+                setCustomerName(customer.customer_name);
+                setPhone(customer.phone);
+                setNeighborhood(customer.neighborhood);
+                setAddress(customer.address);
+              }}
+            >
+              <option value="">Escolher para preencher nome, WhatsApp e endereço</option>
+              {customers.map((customer, index) => (
+                <option key={`${customer.phone}-${customer.customer_name}-${index}`} value={index}>
+                  {customer.customer_name}
+                  {customer.neighborhood ? ` · ${customer.neighborhood}` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
         {nameError ? <p className="text-sm text-red-700">{nameError}</p> : null}
         <div className="grid gap-3 sm:grid-cols-2">
           <OrderTextField id="novo_customer_name" label="Nome" name="customer_name" value={customerName} placeholder="Nome do cliente" onChange={setCustomerName} />

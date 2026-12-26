@@ -17,7 +17,7 @@ export async function saveMenuItem(_prev: ActionState, form: FormData): Promise<
   if (name.length < 2) return { error: "Informe o nome do item." };
   if (name.length > FIELD_LIMITS.menuName) return { error: "O nome do item está longo demais." };
   if (description.length > FIELD_LIMITS.description) return { error: "A descrição está longa demais." };
-  if (price === null) return { error: "Informe um preço válido, como 22,00." };
+  if (price === null || price === 0) return { error: "Informe um preço maior que zero, como 22,00." };
 
   const duplicate = await sql<{ id: number }>(
     `select id from menu_items

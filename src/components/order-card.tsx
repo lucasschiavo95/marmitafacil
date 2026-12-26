@@ -25,6 +25,7 @@ export function OrderCard({ order, showDate = false }: { order: Order; showDate?
         </div>
       </div>
       <p className="mt-3 text-sm text-stone-700">{items || "Sem itens"}</p>
+      {order.notes ? <p className="mt-1 text-sm font-medium text-orange-950">Observação: {order.notes}</p> : null}
     </Link>
   );
 }

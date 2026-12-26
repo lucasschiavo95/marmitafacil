@@ -6,7 +6,8 @@ import { DateNotice } from "@/components/date-notice";
 import { DeliveryActions } from "@/components/delivery-actions";
 import { PageFallback } from "@/components/page-fallback";
 import { StatusBadge } from "@/components/status-badge";
-import { formatBRL, readDay, todayInBrazil, whatsappHref } from "@/lib/format";
+import { SheetActions } from "@/components/sheet-actions";
+import { deliverySheetText, formatBRL, formatLongDate, readDay, todayInBrazil, whatsappHref } from "@/lib/format";
 import { listOrders } from "@/lib/queries";
 
 export default function DeliveriesPage({
@@ -46,6 +47,14 @@ async function DeliveryBoard({ searchParams }: { searchParams: Promise<{ data?: 
       </p>
       <DateNotice invalid={invalid} />
       <DateNav date={day} path="/entregas" />
+      {orders.length > 0 ? (
+        <SheetActions
+          text={deliverySheetText(formatLongDate(day), orders)}
+          printLabel="Imprimir entregas"
+          copyLabel="Copiar entregas"
+          copiedLabel="Entregas copiadas"
+        />
+      ) : null}
       {orders.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-orange-900/20 bg-white/70 p-5 text-sm text-stone-600">
           Nenhuma entrega pendente. Os pedidos novos, em preparo ou a caminho aparecem aqui.

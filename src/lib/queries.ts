@@ -110,7 +110,26 @@ const ORDER_SELECT = `
   from orders
 `;
 
-export async function listOrders(date: string, status?: string, search?: string): Promise<Order[]> {
+export type RecentCustomer = {
+  customer_name: string;
+  phone: string;
+  neighborhood: string;
+  address: string;
+};
+
+export async function recentCustomers(): Promise<RecentCustomer[]> {
+  await ready();
+  return sql<RecentCustomer>(
+    `select distinct on (case when phone <> '' then phone else customer_name end)
+       customer_name, phone, neighborhood, address
+     from orders
+     where status <> 'cancelado'
+     order by case when phone <> '' then phone else customer_name end, id desc
+     limit 40`,
+  );
+}
+
+export async function listOrders(date: string, status?: string, search?: string, unpaidOnly = false): Promise<Order[]> {
   await ready();
   const term = search?.trim() ?? "";
   const filters = ["delivery_date = $1::date"];
@@ -119,9 +138,10 @@ export async function listOrders(date: string, status?: string, search?: string)
     params.push(status);
     filters.push(`status = $${params.length}`);
   }
+  if (unpaidOnly) filters.push("paid = false and status <> 'cancelado'");
   if (term) {
     params.push(`%${term}%`);
-    filters.push(`(customer_name ilike $${params.length} or phone ilike $${params.length} or neighborhood ilike $${params.length})`);
+    filters.push(`(customer_name ilike $${params.length} or phone ilike $${params.length} or neighborhood ilike $${params.length} or address ilike $${params.length})`);
   }
   const rows = await sql<Omit<Order, "items" | "total_cents">>(
     `${ORDER_SELECT} where ${filters.join(" and ")} order by id desc`,
@@ -141,7 +161,7 @@ export async function searchOrdersOnOtherDays(date: string, search: string, stat
     filters.push(`status = $${params.length}`);
   }
   params.push(`%${term}%`);
-  filters.push(`(customer_name ilike $${params.length} or phone ilike $${params.length} or neighborhood ilike $${params.length})`);
+  filters.push(`(customer_name ilike $${params.length} or phone ilike $${params.length} or neighborhood ilike $${params.length} or address ilike $${params.length})`);
   const rows = await sql<Omit<Order, "items" | "total_cents">>(
     `${ORDER_SELECT} where ${filters.join(" and ")} order by delivery_date, id desc`,
     params,
